@@ -18,7 +18,7 @@
   img-src    'self' data: blob:;
   media-src  'self';
   frame-src  https://www.youtube-nocookie.com;
-  connect-src 'self' https://web-vitals.anmolbakshi24.workers.dev;
+  connect-src 'self' https://vitals.anmolbakshi.com;
   form-action 'self';
   base-uri    'self';
   object-src 'none';
@@ -2846,5 +2846,8 @@ main{
 </div>
 
 <script src="app.js"></script>
+<!-- shadow-metrics beacon (private, first-party analytics; no cookies) -->
+<!-- data-* config because script-src 'self' forbids inline scripts -->
+<script src="/beacon.js" defer data-endpoint="https://vitals.anmolbakshi.com/api/vitals" data-site="anmolbakshi.com"></script>
 </body>
 </html>
