@@ -1,4 +1,4 @@
-# anmolbakshi.com — deployment
+# anmolbakshi.com - deployment
 
 Static portfolio. No build step. No backend. Drop-in to GitHub Pages.
 

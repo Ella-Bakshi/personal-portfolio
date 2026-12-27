@@ -3,13 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Anmol Bakshi — Dossier</title>
+<title>Anmol Bakshi · Dossier</title>
 
-<!-- ============================================================
-     SECURITY HEADERS — NOTE: a <meta> CSP cannot carry frame-ancestors (browsers ignore it there and warn in console), so it is set only in _headers; clickjacking is covered on-page by theme-init.js. X-Content-Type-Options & Permissions-Policy below take effect ONLY as real HTTP headers (see _headers, for Cloudflare Pages / Netlify).
-     ============================================================ -->
+<!--
+  Oh good, someone reading the source. Hacker, recruiter, or just lost?
 
-<!-- Content Security Policy: lock down what can run, fetch, embed -->
+  If it's the first one: hi. It's static HTML. There is no /admin, no API and
+  no database, and the contact form only opens your mail app, so put the
+  sqlmap away. Found something real anyway? /.well-known/security.txt
+
+  If you're bored, open vault.js. Clear your evening first.
+-->
+
+<!-- Block everything, then allow what's needed. Yes, style-src has unsafe-inline. Yes, I know.
+     frame-ancestors doesn't work in a meta tag, so that one lives in _headers and theme-init.js. -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
   script-src 'self';
@@ -18,38 +25,42 @@
   img-src    'self' data: blob:;
   media-src  'self';
   frame-src  https://www.youtube-nocookie.com;
-  connect-src 'self' https://vitals.anmolbakshi.com;
+  connect-src 'self';
   form-action 'self';
   base-uri    'self';
   object-src 'none';
   upgrade-insecure-requests;
 " />
 
-<!-- Force HTTPS for any requests this page tries to make -->
+<!-- nosniff and Permissions-Policy only count as real headers, and GitHub Pages won't send any.
+     They're here for the scanner that would otherwise file a "missing header" finding. -->
 <meta http-equiv="X-Content-Type-Options" content="nosniff" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-<!-- Permissions Policy: kill access to sensors, payment, USB, etc. -->
 <meta http-equiv="Permissions-Policy"
       content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()" />
 
-<!-- SEO + identity -->
-<meta name="description" content="Anmol Bakshi — Cyber-security engineer. Dossier of work, projects, certifications, and engagements." />
+<meta name="description" content="Anmol Bakshi, cyber-security engineer. Dossier of work, projects, certifications, and engagements." />
 <meta name="author" content="Anmol Bakshi" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://anmolbakshi.com/" />
 
-<!-- Open Graph -->
+<!-- link previews -->
 <meta property="og:type" content="profile" />
-<meta property="og:title" content="Anmol Bakshi — Dossier" />
+<meta property="og:title" content="Anmol Bakshi · Dossier" />
 <meta property="og:description" content="Cyber-security engineer. Record of work, projects, and engagements." />
 <meta property="og:url" content="https://anmolbakshi.com/" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://anmolbakshi.com/images/share-card.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Anmol Bakshi, penetration tester and security researcher" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://anmolbakshi.com/images/share-card.jpg" />
 
 <link href="fonts.css" rel="stylesheet" />
 
-<!-- No-flash theme bootstrap: applies persisted/system theme before first paint -->
-<script src="theme-init.js"></script>
+<!-- has to run before first paint, or dark mode users get flashbanged -->
+<script src="theme-init.js" data-entrance></script>
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f3ebd9'/%3E%3Ctext x='50' y='72' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='70' fill='%23241e16'%3EA%3C/text%3E%3C/svg%3E" />
 
@@ -60,43 +71,49 @@
   --paper-3:      oklch(0.895 0.016 78);
   --ink:          oklch(0.205 0.015 250);
   --ink-2:        oklch(0.38 0.013 250);
-  --ink-3:        oklch(0.55 0.010 250);
+  --ink-3:        oklch(0.47 0.010 250);
   --rule:         oklch(0.78 0.012 80);
   --rule-strong:  oklch(0.62 0.012 80);
-  --vermillion:   oklch(0.56 0.155 32);
+  --vermillion:   oklch(0.51 0.155 32);
   --vermillion-2: oklch(0.46 0.155 32);
   --ocean:        oklch(0.50 0.075 230);
 
-  /* themed-rgb tokens (used in box-shadow/glow + lightbox scrim) */
+  /* same colours as rgb, for shadows and the lightbox backdrop */
   --vermillion-rgb: 180, 68, 30;
   --ink-rgb:        20, 18, 15;
   --paper-rgb:      243, 235, 217;
+  --on-plate:       243, 235, 217;  /* text on plates that stay dark in both themes */
 
-  /* paper-grain dot colors — flip in dark mode */
+  /* paper grain */
   --grain-1: rgba(120, 90, 40, .025);
   --grain-2: rgba(80, 60, 30, .020);
   --grain-3: rgba(0, 0, 0, .018);
-  --grain-blend: multiply;
   --grain-opacity: .7;
 
   --serif: "Instrument Serif", "Times New Roman", serif;
   --sans:  "Inter Tight", system-ui, sans-serif;
   --mono:  "JetBrains Mono", ui-monospace, monospace;
 
+  /* motion */
+  --ease:    cubic-bezier(.25,.46,.45,.94);
+  --t-hover: .25s;
+  --t-enter: .7s;
+  --t-theme: .5s;
+
   color-scheme: light;
 }
 
-/* ============= DARK MODE — leather-bound dossier under lamplight ============= */
+/* dark mode, also known as mode */
 :root[data-theme="dark"]{
-  --paper:        oklch(0.165 0.012 250);  /* deep ink-blue paper */
+  --paper:        oklch(0.165 0.012 250);  
   --paper-2:      oklch(0.205 0.013 250);
   --paper-3:      oklch(0.245 0.014 250);
-  --ink:          oklch(0.93 0.018 82);    /* warm cream type */
+  --ink:          oklch(0.93 0.018 82);    
   --ink-2:        oklch(0.78 0.018 82);
-  --ink-3:        oklch(0.60 0.014 82);
+  --ink-3:        oklch(0.65 0.014 82);
   --rule:         oklch(0.34 0.014 250);
   --rule-strong:  oklch(0.46 0.016 250);
-  --vermillion:   oklch(0.68 0.165 35);    /* brighter so it pops on dark */
+  --vermillion:   oklch(0.68 0.165 35);    /* the light-theme red turns to mud on dark */
   --vermillion-2: oklch(0.58 0.165 35);
   --ocean:        oklch(0.72 0.090 220);
 
@@ -107,7 +124,6 @@
   --grain-1: rgba(255, 230, 180, .020);
   --grain-2: rgba(255, 210, 160, .016);
   --grain-3: rgba(255, 245, 220, .014);
-  --grain-blend: screen;
   --grain-opacity: .55;
 
   color-scheme: dark;
@@ -115,7 +131,7 @@
 
 *{margin:0;padding:0;box-sizing:border-box}
 
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
   font-family:var(--sans);
   background:var(--paper);
@@ -123,6 +139,7 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   overflow-x:hidden;
+  overflow-x:clip;
   font-size:16px;
   line-height:1.55;
   font-feature-settings:"ss01","cv11";
@@ -139,14 +156,16 @@ body::before{
   background-size:7px 7px, 11px 11px, 5px 5px;
   pointer-events:none;
   z-index:9999;
-  mix-blend-mode:var(--grain-blend);
   opacity:var(--grain-opacity);
 }
+
+/* keyboard focus */
+:focus-visible{outline:2px solid var(--vermillion);outline-offset:3px}
 
 /* selection */
 ::selection{background:var(--vermillion);color:var(--paper)}
 
-/* ---------- top frame ---------- */
+/* top frame */
 .frame{
   position:fixed;inset:14px;
   border:1px solid var(--rule);
@@ -177,20 +196,27 @@ body::before{
 .crop.bl{bottom:8px;left:8px}.crop.bl::before{bottom:0}.crop.bl::after{bottom:0}
 .crop.br{bottom:8px;right:8px}.crop.br::before{bottom:0;right:0}.crop.br::after{bottom:0;right:0}
 
-/* ---------- nav ---------- */
+/* nav */
 .masthead{
   position:fixed;top:0;left:0;right:0;
   padding:22px 40px 14px;
   display:flex;align-items:flex-end;justify-content:space-between;
   z-index:40;
   background:linear-gradient(to bottom, var(--paper) 60%, transparent);
+  background:linear-gradient(to bottom,
+    var(--paper) 55%,
+    color-mix(in oklab, var(--paper) 87%, transparent) 65%,
+    color-mix(in oklab, var(--paper) 62%, transparent) 75%,
+    color-mix(in oklab, var(--paper) 30%, transparent) 86%,
+    color-mix(in oklab, var(--paper) 8%, transparent) 95%,
+    transparent);
   pointer-events:none;
 }
 .masthead > *{pointer-events:auto}
 
 .mast-left{
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.14em;
   text-transform:uppercase;
   color:var(--ink-2);
@@ -217,51 +243,50 @@ body::before{
 .mast-right{
   display:flex;align-items:center;gap:22px;
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.14em;
   text-transform:uppercase;
   color:var(--ink-2);
 }
-.mast-right a{color:inherit;text-decoration:none;transition:color .2s}
+.mast-right a{color:inherit;text-decoration:none;transition:color var(--t-hover) var(--ease)}
 .mast-right a:hover{color:var(--vermillion)}
 .mast-right .live{
+  position:relative;
   display:inline-flex;align-items:center;gap:7px;
   color:var(--vermillion);
 }
-.mast-right .live::before{
+.mast-right .live::before, .mast-right .live::after{
   content:"";width:6px;height:6px;border-radius:50%;
-  background:var(--vermillion);box-shadow:0 0 0 0 var(--vermillion);
-  animation:pulse 1.6s ease-out infinite;
+  background:var(--vermillion);
 }
-@keyframes pulse{
-  0%{box-shadow:0 0 0 0 rgba(var(--vermillion-rgb),.55)}
-  70%{box-shadow:0 0 0 10px rgba(var(--vermillion-rgb),0)}
-  100%{box-shadow:0 0 0 0 rgba(var(--vermillion-rgb),0)}
+.mast-right .live::after{
+  position:absolute;left:0;top:calc(50% - 3px);
+  animation:ring 1.6s ease-out infinite;
 }
 
-/* ---------- theme toggle ---------- */
+/* theme toggle */
 .theme-toggle{
-  width:30px;height:30px;
+  width:34px;height:34px;
   display:inline-flex;align-items:center;justify-content:center;
   border:1px solid var(--rule);
   background:transparent;
   color:var(--ink-2);
   cursor:pointer;
   border-radius:50%;
-  transition:color .2s, border-color .2s, background .2s, transform .2s;
+  transition:color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
   flex-shrink:0;
   -webkit-tap-highlight-color:transparent;
 }
 .theme-toggle:hover{
   color:var(--vermillion);
   border-color:var(--vermillion);
-  transform:rotate(15deg);
+  transform:rotate(20deg);
 }
-.theme-toggle svg{width:14px;height:14px;display:block}
-.theme-toggle .icon-moon{display:none}
-.theme-toggle .icon-sun{display:block}
-:root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
-:root[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+.theme-toggle svg{width:15px;height:15px}
+.theme-toggle .icon-moon{display:block}
+.theme-toggle .icon-sun{display:none}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
 
 /* section index */
 .indexer{
@@ -272,7 +297,7 @@ body::before{
   z-index:30;
   display:flex;flex-direction:column;gap:14px;
   font-family:var(--mono);
-  font-size:9.5px;
+  font-size:11px;
   letter-spacing:.16em;
   text-transform:uppercase;
 }
@@ -280,31 +305,35 @@ body::before{
   color:var(--ink-3);
   text-decoration:none;
   display:flex;align-items:center;gap:10px;
-  transition:color .25s;
+  transition:color var(--t-hover) var(--ease);
 }
 .indexer a::before{
   content:"";
   width:14px;height:1px;background:var(--ink-3);
-  transition:width .25s, background .25s;
+  transform-origin:left;
+  transition:transform var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
 }
 .indexer a:hover, .indexer a.is-active{color:var(--vermillion)}
 .indexer a:hover::before, .indexer a.is-active::before{
   background:var(--vermillion);
-  width:30px;
+  transform:scaleX(2.143);
 }
-.indexer .label{opacity:0;transition:opacity .25s}
+.indexer a > span{transition:transform var(--t-hover) var(--ease), opacity var(--t-hover) var(--ease)}
+.indexer a:hover > span, .indexer a.is-active > span{transform:translateX(16px)}
+.indexer .label{opacity:0}
 .indexer a:hover .label, .indexer a.is-active .label{opacity:1}
 
-/* ---------- main column ---------- */
+/* main column */
 main{
   max-width:1320px;
   margin:0 auto;
   padding:0 60px 80px;
 }
 
-/* ===== hero ===== */
+/* hero */
 .hero{
   min-height:100vh;
+  min-height:100svh;
   padding:130px 0 80px;
   display:grid;
   grid-template-columns: 1.15fr 1fr;
@@ -315,13 +344,15 @@ main{
 
 .hero-meta{
   position:absolute;
-  top:130px;left:0;right:0;
+  top:130px;left:0;
+  width:calc((100% - 60px) * .535);
   display:flex;
   justify-content:center;
-  gap:64px;
+  gap:44px;
   font-family:var(--mono);
-  font-size:10px;
-  letter-spacing:.22em;
+  font-size:11px;
+  letter-spacing:.14em;
+  white-space:nowrap;
   text-transform:uppercase;
   color:var(--ink-3);
   border-top:1px solid var(--rule);
@@ -339,7 +370,7 @@ main{
 .hero-meta span + span::before{
   content:"";
   position:absolute;
-  left:-32px;
+  left:-24px;
   top:50%;
   transform:translateY(-50%);
   width:4px;height:4px;
@@ -404,8 +435,9 @@ main{
   padding:13px 22px 11px;
   border-radius:1px;
   text-decoration:none;
-  transition:all .25s ease;
+  transition:all var(--t-hover) var(--ease);
   display:inline-flex;align-items:center;gap:10px;
+  white-space:nowrap;
   cursor:pointer;
   border:1px solid transparent;
 }
@@ -414,7 +446,7 @@ main{
   color:var(--paper);
 }
 .btn-primary:hover{background:var(--vermillion)}
-.btn-primary .arr{transition:transform .25s}
+.btn-primary .arr{transition:transform var(--t-hover) var(--ease)}
 .btn-primary:hover .arr{transform:translateX(4px)}
 .btn-ghost{
   border-color:var(--ink);
@@ -438,7 +470,7 @@ main{
   display:block;
   filter: contrast(1.02) saturate(.97);
 }
-.portrait-wrap::before{ /* registration tick */
+.portrait-wrap::before{ /* little print marks on the photo corners */
   content:"+";
   position:absolute;top:-22px;left:-22px;
   font-family:var(--mono);font-size:18px;color:var(--vermillion);
@@ -453,12 +485,12 @@ main{
   bottom:-44px;left:0;right:0;
   display:flex;justify-content:space-between;
   font-family:var(--mono);
-  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink-3);
 }
 .plate-caption .num{color:var(--vermillion)}
 
-/* dossier number — big abstract decoration */
+/* the huge number behind the hero. does nothing, looks expensive */
 .dossier-no{
   position:absolute;
   right:-12px;top:64px;
@@ -479,7 +511,7 @@ main{
   margin-bottom:6px;
 }
 
-/* ---------- section header ---------- */
+/* section header */
 .section{
   padding:130px 0 0;
   position:relative;
@@ -487,7 +519,7 @@ main{
 }
 .section-head{
   display:grid;
-  grid-template-columns:120px 1fr auto;
+  grid-template-columns:130px 1fr auto;
   gap:32px;
   align-items:baseline;
   border-top:1px solid var(--ink);
@@ -497,7 +529,8 @@ main{
 .section-num{
   font-family:var(--mono);
   font-size:11px;
-  letter-spacing:.2em;
+  letter-spacing:.07em;
+  white-space:nowrap;
   color:var(--vermillion);
 }
 .section-title{
@@ -511,7 +544,7 @@ main{
 .section-title em{font-style:italic;color:var(--ink-2)}
 .section-meta{
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.16em;
   text-transform:uppercase;
   color:var(--ink-3);
@@ -519,7 +552,7 @@ main{
   white-space:nowrap;
 }
 
-/* ---------- credentials strip (under hero) ---------- */
+/* credentials strip (under hero) */
 .creds{
   margin-top:140px;
   border-top:1px solid var(--rule);
@@ -532,7 +565,7 @@ main{
 }
 .creds-label{
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.2em;
   text-transform:uppercase;
   color:var(--ink-3);
@@ -542,7 +575,7 @@ main{
 }
 .cred{
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.16em;
   text-transform:uppercase;
   padding:7px 12px 5px;
@@ -550,9 +583,10 @@ main{
   color:var(--ink);
   border:1px solid var(--rule);
   background:transparent;
-  transition:all .2s ease;
+  transition:all var(--t-hover) var(--ease);
   display:inline-flex;align-items:center;gap:8px;
   border-radius:1px;
+  white-space:nowrap;
 }
 .cred:hover{
   border-color:var(--ink);
@@ -567,7 +601,7 @@ main{
 .cred.is-primary:hover{background:var(--ink);border-color:var(--ink)}
 .cred .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
 
-/* ---------- experience ---------- */
+/* experience */
 .work-list{
   display:flex;flex-direction:column;
 }
@@ -578,48 +612,33 @@ main{
   padding:32px 0;
   border-top:1px solid var(--rule);
   position:relative;
-  transition:
-    background .55s cubic-bezier(.2,.7,.2,1),
-    padding .55s cubic-bezier(.2,.7,.2,1),
-    box-shadow .55s cubic-bezier(.2,.7,.2,1),
-    border-color .55s cubic-bezier(.2,.7,.2,1);
+  transition:background var(--t-hover) var(--ease), box-shadow var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
 .work-row:last-child{border-bottom:1px solid var(--rule)}
 .work-row:hover{
   background:var(--paper-2);
-  padding-left:18px;padding-right:18px;
   border-top-color: var(--ink-2);
-  box-shadow: 0 1px 0 0 var(--ink-2);
+  box-shadow: -18px 0 0 var(--paper-2), 18px 0 0 var(--paper-2);
 }
 .work-row + .work-row:hover{border-top-color: var(--ink-2)}
 .work-row::before{
   content:"";
-  position:absolute;left:-2px;top:50%;
+  position:absolute;left:-22px;top:50%;
   width:8px;height:8px;background:var(--vermillion);
   border-radius:50%;
-  opacity:0;transform:translateY(-50%) scale(.4);
-  transition:
-    opacity .55s cubic-bezier(.2,.7,.2,1),
-    transform .55s cubic-bezier(.2,.7,.2,1),
-    left .55s cubic-bezier(.2,.7,.2,1);
+  opacity:0;transform:translate(20px,-50%) scale(.4);
+  transition:opacity var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
 }
 .work-row:hover::before{
   opacity:1;
-  left:-18px;
-  transform:translateY(-50%) scale(1);
-}
-
-/* smooth interior transitions so children don't jump */
-.work-row .work-date,
-.work-row .work-main,
-.work-row .work-bullets{
-  transition: color .55s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1);
+  transform:translate(0,-50%) scale(1);
 }
 
 .work-date{
   font-family:var(--mono);
-  font-size:10.5px;
-  letter-spacing:.14em;
+  font-size:11px;
+  letter-spacing:.01em;
+  white-space:nowrap;
   text-transform:uppercase;
   color:var(--ink-3);
   padding-top:6px;
@@ -641,10 +660,10 @@ main{
   color:var(--ink-2);
   margin-bottom:0;
 }
-.work-org a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule-strong);transition:border-color .2s}
+.work-org a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule-strong);transition:border-color var(--t-hover) var(--ease)}
 .work-org a:hover{border-color:var(--vermillion);color:var(--vermillion)}
 
-/* in-content links: inherit color, subtle hover */
+/* links inside text */
 .tl-body a,
 .work-bullets a,
 .edu-main a,
@@ -655,7 +674,7 @@ main{
   color:inherit;
   text-decoration:none;
   border-bottom:1px solid var(--rule-strong);
-  transition:border-color .2s, color .2s;
+  transition:border-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .tl-body a:hover,
 .work-bullets a:hover,
@@ -688,7 +707,7 @@ main{
 
 .work-status{
   font-family:var(--mono);
-  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--vermillion);
   margin-top:10px;
 }
@@ -709,11 +728,11 @@ main{
   flex:1;height:1px;background:var(--rule);
 }
 .sub-rule .tag{
-  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
   text-transform:uppercase;color:var(--ink-3);
 }
 
-/* ---------- skills ---------- */
+/* skills */
 .skills{
   display:grid;
   grid-template-columns: repeat(12, 1fr);
@@ -726,7 +745,7 @@ main{
   border-bottom:1px solid var(--rule);
   border-right:1px solid var(--rule);
   position:relative;
-  transition:background .25s;
+  transition:background var(--t-hover) var(--ease);
 }
 .skill-cell:hover{background:var(--paper-2)}
 .skill-cell:nth-child(3n){border-right:none}
@@ -749,19 +768,20 @@ main{
 .skill-tags{display:flex;flex-wrap:wrap;gap:5px}
 .tag{
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.04em;
   padding:4px 9px 3px;
   background:var(--paper);
   border:1px solid var(--rule);
   color:var(--ink-2);
   border-radius:1px;
-  transition:all .2s;
+  transition:all var(--t-hover) var(--ease);
+  white-space:nowrap;
 }
 .skill-cell:hover .tag{background:var(--paper-3)}
 .tag:hover{border-color:var(--ink);color:var(--ink)}
 
-/* ---------- projects: editorial three-column ---------- */
+/* projects */
 .projects{
   display:grid;
   grid-template-columns: repeat(12,1fr);
@@ -774,7 +794,7 @@ main{
   background:var(--paper-2);
   border:1px solid var(--rule);
   position:relative;
-  transition:transform .35s ease, border-color .25s;
+  transition:transform var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
 .proj.feat{
   grid-column: span 6;
@@ -799,21 +819,46 @@ main{
   background:
     radial-gradient(circle at 30% 40%, oklch(0.55 0.075 230 / .45), transparent 55%),
     radial-gradient(circle at 70% 60%, oklch(0.56 0.155 32 / .35), transparent 55%),
-    oklch(0.205 0.015 250);  /* always deep midnight, even in dark mode */
+    oklch(0.205 0.015 250);  /* stays dark in both themes */
 }
+.proj.lead{grid-column:span 12;flex-direction:row}
+.proj.lead .proj-plate{
+  flex:0 0 44%;aspect-ratio:auto;
+  border-bottom:none;border-right:1px solid var(--rule);
+}
+.proj.lead .proj-plate img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;padding:28px 24px 44px;
+}
+.proj.lead .proj-body{flex:1;padding:32px 34px 30px}
+.voices{margin:4px 0 20px;border-top:1px solid var(--rule-strong)}
+.voices-title{
+  font-family:var(--mono);font-size:11px;font-weight:400;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--vermillion);padding:14px 0 6px;
+}
+.voices ul{list-style:none}
+.voices li{
+  display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-items:baseline;
+  padding:9px 0;border-top:1px solid var(--rule);
+  font-size:14px;line-height:1.45;color:var(--ink-2);
+}
+.voices li:first-child{border-top:none}
+.voices .date{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .proj-plate-label{
-  position:absolute;bottom:10px;left:14px;
+  position:absolute;bottom:10px;left:14px;right:14px;
   font-family:var(--mono);
-  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);
 }
-.proj.feat .proj-plate-label{color:rgba(var(--paper-rgb),.7)}
+.proj.feat .proj-plate-label{color:rgba(var(--on-plate),.75)}
 
 .proj-body{padding:22px 22px 24px}
 .proj-meta{
   display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:6px 14px;
   font-family:var(--mono);
-  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);
   margin-bottom:14px;
 }
@@ -821,6 +866,7 @@ main{
   padding:3px 8px 2px;
   border:1px solid var(--rule);
   border-radius:1px;
+  white-space:nowrap;
 }
 .proj-status.live{color:var(--vermillion);border-color:var(--vermillion)}
 .proj-status.nda{color:var(--ink-2);border-color:var(--ink-2);background:var(--paper)}
@@ -846,13 +892,14 @@ main{
 }
 .proj-tech span{
   font-family:var(--mono);
-  font-size:9.5px;
+  font-size:11px;
   letter-spacing:.08em;
   padding:3px 7px 2px;
   background:var(--paper);
   border:1px solid var(--rule);
   color:var(--ink-3);
   border-radius:1px;
+  white-space:nowrap;
 }
 .proj-links{
   display:flex;gap:14px;
@@ -861,19 +908,19 @@ main{
 }
 .proj-link{
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink);
   text-decoration:none;
   display:inline-flex;align-items:center;gap:6px;
-  transition:color .2s;
+  transition:color var(--t-hover) var(--ease);
 }
 .proj-link:hover{color:var(--vermillion)}
 .proj-link .arr{
-  display:inline-block;transition:transform .25s;
+  display:inline-block;transition:transform var(--t-hover) var(--ease);
 }
 .proj-link:hover .arr{transform:translateX(4px)}
 
-/* ---------- research & CVE ---------- */
+/* research & cve */
 .research{ display:flex; flex-direction:column; gap:28px; }
 .research-lede{
   font-family:var(--serif); font-style:italic; font-size:22px; line-height:1.35;
@@ -891,7 +938,7 @@ main{
   border-bottom:1px solid var(--rule);
 }
 .case-no{
-  font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase;
   color:var(--vermillion); margin-bottom:12px; display:flex; align-items:center; gap:10px;
 }
 .case-no::after{ content:""; width:30px; height:1px; background:var(--vermillion); }
@@ -900,10 +947,10 @@ main{
   letter-spacing:-.01em; color:var(--ink); max-width:30ch;
 }
 .case-ref{
-  font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
   color:var(--ink-3); text-align:right; line-height:1.9; white-space:nowrap;
 }
-.case-ref a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--rule-strong); transition:color .2s,border-color .2s; }
+.case-ref a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--rule-strong); transition:color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease); }
 .case-ref a:hover{ color:var(--vermillion); border-color:var(--vermillion); }
 .case-desc{
   padding:20px 32px 2px; font-size:14px; color:var(--ink-2); line-height:1.6; max-width:900px;
@@ -916,17 +963,19 @@ main{
   gap:28px; align-items:start;
   padding:20px 0;
   border-top:1px solid var(--rule);
-  transition:padding .25s, background .25s;
 }
-.cve-row:hover{ padding-left:10px; }
+.case-file-head + .cve-ledger .cve-row:first-child{border-top:none}
+.cve-row > *:not(:last-child){ transition:transform var(--t-hover) var(--ease); }
+.cve-row:hover > *:not(:last-child){ transform:translateX(10px); }
 .cve-id{
   font-family:var(--mono); font-size:12.5px; letter-spacing:.02em;
   color:var(--ink); text-decoration:none;
   border-bottom:1px solid var(--rule-strong); align-self:start; padding-top:2px;
-  transition:color .2s,border-color .2s;
+  transition:color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
-.cve-id:hover{ color:var(--vermillion); border-color:var(--vermillion); }
-.cve-cwe{ display:block; margin-top:8px; font-size:9.5px; letter-spacing:.14em;
+span.cve-id{border-bottom:none}
+a.cve-id:hover{ color:var(--vermillion); border-color:var(--vermillion); }
+.cve-cwe{ display:block; margin-top:8px; font-size:11px; letter-spacing:.14em;
   text-transform:uppercase; color:var(--ink-3); }
 .cve-main h5{
   font-family:var(--serif); font-weight:400; font-size:20px; line-height:1.18;
@@ -936,12 +985,12 @@ main{
 .cvss{ display:flex; flex-direction:column; gap:9px; }
 .cvss-top{
   display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
-  font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
   color:var(--ink-3);
 }
 .cvss-score{ font-family:var(--serif); font-style:italic; font-size:30px; color:var(--vermillion); line-height:.8; }
 .cvss-sev{
-  font-family:var(--mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase;
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase;
   padding:4px 9px 3px; border:1px solid var(--vermillion); color:var(--vermillion);
   border-radius:1px; align-self:flex-start;
 }
@@ -957,11 +1006,11 @@ main{
 }
 .fc-head{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
 .fc-tag{
-  font-family:var(--mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase;
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
   background:var(--vermillion); color:var(--paper); padding:4px 10px 3px; border-radius:1px;
 }
 .fc-meta{
-  font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3);
+  font-family:var(--mono); font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3);
 }
 .finding-crit h5{
   font-family:var(--serif); font-weight:400; font-size:23px; line-height:1.12; color:var(--ink);
@@ -979,10 +1028,10 @@ main{
 .case-strip{ display:grid; grid-template-columns:230px 1fr; gap:34px; align-items:center; padding:24px 32px 28px; }
 .case-strip p{ font-size:14px; color:var(--ink-2); line-height:1.6; }
 
-/* ---------- achievements / wins ---------- */
+/* achievements / wins */
 .wins{
   display:grid;
-  grid-template-columns:repeat(5,1fr);
+  grid-template-columns:repeat(3,1fr);
   border-top:1px solid var(--ink);
   border-bottom:1px solid var(--ink);
 }
@@ -992,10 +1041,11 @@ main{
   position:relative;
   display:flex;flex-direction:column;justify-content:space-between;
   min-height:240px;
-  transition:background .25s;
+  transition:background var(--t-hover) var(--ease);
 }
 .win:hover{background:var(--paper-2)}
-.win:last-child{border-right:none}
+.win:nth-child(3n){border-right:none}
+.win:nth-child(-n+3){border-bottom:1px solid var(--rule)}
 .win-num{
   font-family:var(--serif);
   font-size:54px;
@@ -1005,6 +1055,7 @@ main{
   color:var(--vermillion);
   margin-bottom:18px;
 }
+.win-num.is-words{font-size:34px;line-height:1.05}
 .win-num small{
   font-size:18px;color:var(--ink-2);font-style:normal;
   font-family:var(--mono);
@@ -1021,12 +1072,12 @@ main{
 }
 .win p{
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--ink-3);
   margin-top:14px;
 }
 
-/* ---------- timeline ---------- */
+/* timeline */
 .timeline-wrap{
   position:relative;
   padding-left:0;
@@ -1042,11 +1093,11 @@ main{
   background:transparent;border:none;
   padding:12px 18px;
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);
   cursor:pointer;
   border-right:1px solid var(--rule);
-  transition:all .2s;
+  transition:all var(--t-hover) var(--ease);
 }
 .tl-filter button:last-child{border-right:none}
 .tl-filter button:hover{color:var(--ink)}
@@ -1088,15 +1139,15 @@ main{
 .tl-event{
   position:relative;
   display:grid;
-  grid-template-columns: 110px 1fr auto;
+  grid-template-columns: 150px 1fr auto;
   gap:18px;
   align-items:baseline;
   padding:14px 0;
   border-bottom:1px solid var(--rule);
-  transition:transform .25s, padding .25s;
   cursor:default;
 }
-.tl-event:hover{padding-left:8px}
+.tl-event > *:not(:last-child){transition:transform var(--t-hover) var(--ease)}
+.tl-event:hover > *:not(:last-child){transform:translateX(8px)}
 .tl-event.hide{display:none}
 .tl-event::before{
   content:"";
@@ -1106,7 +1157,7 @@ main{
   border-radius:50%;
   background:var(--paper);
   border:1.5px solid var(--ink-3);
-  transition:all .25s;
+  transition:all var(--t-hover) var(--ease);
 }
 .tl-event[data-cat="work"]::before{border-color:var(--vermillion);background:var(--vermillion)}
 .tl-event[data-cat="cert"]::before{border-color:var(--ink);background:var(--ink)}
@@ -1115,7 +1166,7 @@ main{
 
 .tl-date{
   font-family:var(--mono);
-  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.07em;text-transform:uppercase;
   color:var(--ink-3);
 }
 .tl-body h5{
@@ -1132,7 +1183,7 @@ main{
 }
 .tl-cat{
   font-family:var(--mono);
-  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);
   border:1px solid var(--rule);
   padding:3px 7px 2px;
@@ -1141,7 +1192,7 @@ main{
 }
 .tl-event[data-cat="work"] .tl-cat{color:var(--vermillion);border-color:var(--vermillion)}
 
-/* ---------- media (DD News) ---------- */
+/* media (dd news) */
 .media-card{
   display:grid;
   grid-template-columns:1.1fr 1fr;
@@ -1171,26 +1222,27 @@ main{
 }
 .vf-ring{
   width:64px;height:64px;border-radius:50%;
-  border:1px solid rgba(var(--paper-rgb),.55);
+  border:1px solid rgba(var(--on-plate),.55);
   display:flex;align-items:center;justify-content:center;
-  transition:border-color .25s, transform .25s;
+  transition:border-color var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
 }
 .video-facade:hover .vf-ring{border-color:var(--vermillion);transform:scale(1.06)}
 .vf-play{
   width:0;height:0;margin-left:5px;
   border-style:solid;border-width:10px 0 10px 17px;
-  border-color:transparent transparent transparent rgba(var(--paper-rgb),.9);
-  transition:border-left-color .25s;
+  border-color:transparent transparent transparent rgba(var(--on-plate),.9);
+  transition:border-left-color var(--t-hover) var(--ease);
 }
 .video-facade:hover .vf-play{border-left-color:var(--vermillion)}
 .vf-label{
   font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(var(--paper-rgb),.82);
+  color:rgba(var(--on-plate),.85);
 }
+.vf-note{font-family:var(--sans);font-size:13px;color:rgba(var(--on-plate),.78);max-width:34ch;text-align:center;line-height:1.45;padding:0 16px}
 .media-info{padding:36px 38px;display:flex;flex-direction:column;justify-content:center}
 .media-source{
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
   color:var(--vermillion);
   margin-bottom:14px;
   display:inline-flex;align-items:center;gap:10px;
@@ -1210,7 +1262,7 @@ main{
   font-size:14.5px;color:var(--ink-2);margin-bottom:24px;line-height:1.6;
 }
 
-/* ---------- gallery ---------- */
+/* gallery */
 .gallery-tabs{
   display:flex;gap:8px;margin-bottom:32px;
 }
@@ -1218,11 +1270,11 @@ main{
   background:transparent;
   border:1px solid var(--rule);
   font-family:var(--mono);
-  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   padding:9px 16px 7px;
   color:var(--ink-2);
   cursor:pointer;
-  transition:all .2s;
+  transition:all var(--t-hover) var(--ease);
   border-radius:1px;
 }
 .gallery-tabs button.is-active{
@@ -1233,7 +1285,7 @@ main{
 
 .gallery{
   display:grid;
-  grid-template-columns:repeat(12,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:32px 24px;
 }
 .plate{
@@ -1241,13 +1293,14 @@ main{
   cursor:pointer;
   overflow:visible;
   background:transparent;
-  transition:transform .35s;
+  transition:transform var(--t-hover) var(--ease);
 }
 .plate:hover{transform:translateY(-3px)}
 .plate.hide{display:none}
 
-/* image frame — different treatment for documents vs. photos */
+/* every photo gets the same frame. they were all different sizes once. never again */
 .plate-frame{
+  aspect-ratio:3/2;
   position:relative;
   width:100%;
   overflow:hidden;
@@ -1255,118 +1308,39 @@ main{
   border:1px solid var(--rule);
 }
 .plate-frame::after{
-  /* hairline accent on hover */
+  /* red line on hover */
   content:"";
   position:absolute;inset:0;
   border:1px solid transparent;
-  transition:border-color .25s;
+  transition:border-color var(--t-hover) var(--ease);
   pointer-events:none;
 }
 .plate:hover .plate-frame::after{border-color:var(--ink-2)}
 
 .plate img{
   width:100%;height:100%;display:block;
-  transition:filter .35s, transform .6s;
+  object-fit:cover;object-position:top center;
+  transition:filter var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
 }
 .plate:hover img{filter:saturate(1.02) contrast(1.03);transform:scale(1.015)}
-
-/* photographs: cover-fit landscape */
-.plate[data-cat="events"] .plate-frame{aspect-ratio: 3/2}
-.plate[data-cat="events"] img{object-fit:cover;object-position:center}
-
-/* documents (certs): contain-fit so nothing gets clipped, with paper backdrop */
-.plate[data-cat="certificates"] .plate-frame{
-  aspect-ratio: 7/5;
-  background: oklch(0.99 0.005 80);
-  padding: 14px;
-  display:flex;align-items:center;justify-content:center;
-}
-.plate[data-cat="certificates"] img{object-fit:contain;object-position:center;width:auto;height:100%;max-width:100%}
-
-/* sizing — editorial mosaic, not uniform tiles */
-.plate.size-xl{grid-column:span 12}
-.plate.size-l{grid-column:span 7}
-.plate.size-m{grid-column:span 5}
-.plate.size-s{grid-column:span 4}
-.plate.size-h{grid-column:span 6}  /* "half" — for hero pairs */
-
-/* xl plate gets a wider crop ratio for cinematic feel */
-.plate.size-xl[data-cat="events"] .plate-frame{aspect-ratio: 21/9}
-
-/* center a single plate in its row */
-.plate.plate-center{grid-column: 4 / span 6}
-.plate.plate-center .plate-frame{aspect-ratio: 4/3}
-
-/* group divider — sub-section heading inside the gallery grid */
-.plate-group-divider{
-  grid-column: 1 / -1;
-  margin-top: 18px;
-  padding: 16px 0 14px;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule);
-  display:grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 24px;
-  align-items: baseline;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-.plate-group-divider .pgd-num{color: var(--vermillion); font-weight: 500}
-.plate-group-divider .pgd-title{
-  font-family: var(--serif);
-  font-size: 18px;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-.plate-group-divider .pgd-meta{color: var(--ink-3)}
 
 .plate-cap{
   margin-top:14px;
   padding-top:10px;
   border-top:1px solid var(--rule);
   display:grid;
-  grid-template-columns: 28px 1fr auto;
+  grid-template-columns: 52px 1fr auto;
   gap:14px;
   align-items:baseline;
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.16em;
   text-transform:uppercase;
   color:var(--ink-3);
 }
 .plate-cap .fig{color:var(--vermillion);font-weight:500}
-.plate-cap b{color:var(--ink);font-weight:500;letter-spacing:.04em;font-family:var(--sans);text-transform:none;font-size:14px;letter-spacing:0}
-.plate-cap .meta{font-size:10px;color:var(--ink-3)}
-  overflow:hidden;
-  background:var(--paper-2);
-  transition:transform .35s ease;
-}
-.plate:hover{transform:translateY(-4px)}
-.plate.hide{display:none}
-.plate img{
-  width:100%;height:100%;object-fit:cover;display:block;
-  transition:filter .35s, transform .6s;
-  filter:saturate(.92) contrast(1.02);
-}
-.plate:hover img{filter:saturate(1) contrast(1.04);transform:scale(1.02)}
-
-.plate.size-l{grid-column:span 7;aspect-ratio:4/3}
-.plate.size-m{grid-column:span 5;aspect-ratio:4/3}
-.plate.size-s{grid-column:span 4;aspect-ratio:4/3}
-
-.plate-cap{
-  margin-top:10px;
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-family:var(--mono);
-  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink-3);
-}
-.plate-cap b{color:var(--ink);font-weight:500;letter-spacing:.06em}
+.plate-cap b{color:var(--ink);font-weight:500;font-family:var(--sans);text-transform:none;font-size:14px;letter-spacing:0}
+.plate-cap .meta{font-size:11px;color:var(--ink-3)}
 
 /* lightbox */
 .lightbox{
@@ -1399,7 +1373,7 @@ main{
   color:var(--paper);
   font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   padding:6px 14px;cursor:pointer;
-  transition:all .2s;
+  transition:all var(--t-hover) var(--ease);
 }
 .lightbox-close:hover{background:var(--paper);color:var(--ink)}
 .lightbox-nav{
@@ -1408,13 +1382,13 @@ main{
   color:var(--paper);
   font-family:var(--serif);font-size:54px;font-style:italic;
   cursor:pointer;padding:0 16px;
-  opacity:.6;transition:opacity .2s;
+  opacity:.6;transition:opacity var(--t-hover) var(--ease);
 }
 .lightbox-nav:hover{opacity:1}
 .lightbox-nav.prev{left:-10px}
 .lightbox-nav.next{right:-10px}
 
-/* ---------- volunteering / education ---------- */
+/* volunteering / education */
 .two-col{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -1426,9 +1400,10 @@ main{
   background:var(--paper-2);
   position:relative;
 }
+.card.wide{grid-column:1 / -1}
 .card .corner{
   position:absolute;top:14px;right:16px;
-  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
   color:var(--ink-3);
 }
 .card h4{
@@ -1447,7 +1422,7 @@ main{
 
 .edu-card{
   display:grid;
-  grid-template-columns: 200px 1fr auto;
+  grid-template-columns: 130px 1fr auto;
   gap:32px;
   align-items:center;
   border-top:1px solid var(--ink);
@@ -1472,7 +1447,7 @@ main{
   margin-bottom:4px;letter-spacing:0;
 }
 
-/* ---------- contact ---------- */
+/* contact */
 .contact-grid{
   display:grid;grid-template-columns: 1.2fr 1fr;
   gap:60px;
@@ -1500,12 +1475,12 @@ main{
   border-top:1px solid var(--rule);
   text-decoration:none;
   color:var(--ink);
-  transition:padding-left .25s, background .25s;
+  transition:box-shadow var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
 }
 .contact-row:last-child{border-bottom:1px solid var(--rule)}
-.contact-row:hover{padding-left:14px;background:var(--paper-2)}
+.contact-row:hover{background:var(--paper-2);box-shadow:-14px 0 0 var(--paper-2), 14px 0 0 var(--paper-2)}
 .contact-row .role{
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);
 }
 .contact-row .val{
@@ -1514,7 +1489,7 @@ main{
 }
 .contact-row .arr{
   font-family:var(--mono);font-size:18px;color:var(--ink-3);
-  transition:transform .25s, color .25s;
+  transition:transform var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .contact-row:hover .arr{transform:translateX(6px);color:var(--vermillion)}
 
@@ -1527,25 +1502,25 @@ main{
   font-family:var(--serif);font-style:italic;font-size:24px;margin-bottom:6px;
 }
 .contact-form .form-sub{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink-3);margin-bottom:24px;
 }
 .field{margin-bottom:18px}
 .field label{
   display:block;
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink-3);margin-bottom:8px;
 }
 .field input, .field textarea{
   width:100%;
   background:var(--paper);
   border:none;border-bottom:1px solid var(--ink);
-  font-family:var(--sans);font-size:15px;
+  font-family:var(--sans);font-size:16px;
   padding:8px 0 10px;
   color:var(--ink);
-  transition:border-color .2s;
+  transition:border-color var(--t-hover) var(--ease);
 }
-.field input:focus, .field textarea:focus{outline:none;border-color:var(--vermillion)}
+.field input:focus, .field textarea:focus{border-color:var(--vermillion)}
 .field textarea{min-height:100px;resize:vertical}
 .btn-submit{
   margin-top:6px;width:100%;
@@ -1553,7 +1528,19 @@ main{
   border:none;
 }
 
-/* ---------- colophon / footer ---------- */
+.form-note{margin-top:14px;font-size:13px;line-height:1.5;color:var(--ink-3)}
+
+/* thumbs are bigger than cursors: invisible padding around small links */
+@media (pointer:coarse){
+  .proj-link, .cve-id, .colophon a, .mast-right a, .work-org a, .card .org a,
+  .tl-body a, .case-ref a, .voices a, .form-note a, .work-bullets a{position:relative}
+  .proj-link::after, .cve-id::after, .colophon a::after, .mast-right a::after, .work-org a::after, .card .org a::after,
+  .tl-body a::after, .case-ref a::after, .voices a::after, .form-note a::after, .work-bullets a::after{
+    content:"";position:absolute;inset:-6px -4px;
+  }
+}
+
+/* footer */
 .colophon{
   margin-top:140px;
   border-top:1px solid var(--ink);
@@ -1564,12 +1551,12 @@ main{
   justify-items:center;
   text-align:center;
   font-family:var(--mono);
-  font-size:10.5px;
+  font-size:11px;
   letter-spacing:.14em;
   text-transform:uppercase;
   color:var(--ink-3);
 }
-.colophon a{color:var(--ink);text-decoration:none;transition:color .2s}
+.colophon a{color:var(--ink);text-decoration:none;transition:color var(--t-hover) var(--ease)}
 .colophon a:hover{color:var(--vermillion)}
 .colophon .col h6{
   font-family:var(--serif);font-style:italic;font-size:14px;
@@ -1582,102 +1569,79 @@ main{
   border-top:1px solid var(--rule);
   padding-top:18px;margin-top:32px;
   display:flex;justify-content:center;gap:48px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;
   color:var(--ink-3);
   width:100%;
   grid-column: 1 / -1;
 }
 
-/* ---------- scroll reveal transitions ---------- */
-@media (prefers-reduced-motion: no-preference){
-  .reveal{
-    opacity:0;
-    transform: translateY(28px);
-    transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
-    will-change: opacity, transform;
+/* motion. The blog uses the same numbers, so change both.
+   Opacity and transform only. Animate a width in here and the whole page repaints
+   on every frame. I know because I did that. */
+@media screen and (prefers-reduced-motion: no-preference){
+  .motion-wait main, .motion-wait article, .motion-wait .ticker, .motion-wait .hero, .motion-wait .controls{opacity:0}
+  .rise{opacity:0}
+  .rise.is-in{animation:rise var(--t-enter) var(--ease) var(--rise-delay, 0s) both}
+  .rule-in{border-top-color:transparent !important;position:relative}
+  .rule-in::before{
+    content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
+    background:var(--ink);
+    transform:scaleX(0);transform-origin:left;
   }
-  .reveal.is-in{
-    opacity:1;
-    transform: translateY(0);
-  }
-  .reveal-title{
-    opacity:0;
-    transform: translateY(36px);
-    clip-path: inset(0 0 100% 0);
-    transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1), clip-path 1s cubic-bezier(.2,.7,.2,1);
-  }
-  .reveal-title.is-in{
-    opacity:1;
-    transform: translateY(0);
-    clip-path: inset(0 0 0 0);
-  }
-  /* the hairline above each section grows in */
-  .section-head{
-    border-top-color: transparent;
-    background:
-      linear-gradient(to right, var(--ink) 0%, var(--ink) 0%, transparent 0%) top left / 0% 1px no-repeat;
-    transition: background-size 1.1s cubic-bezier(.2,.7,.2,1) .15s;
-  }
-  .section-head.is-in{
-    background-size: 100% 1px;
-  }
+  .rule-in.is-in::before{animation:rule-in var(--t-enter) var(--ease) both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes rule-in{from{transform:scaleX(0)}to{transform:none}}
+@keyframes ring{0%{opacity:.55;transform:scale(1)}70%,100%{opacity:0;transform:scale(4.33)}}
 
-  /* stagger children of any reveal-stagger container */
-  .reveal-stagger > *{
-    opacity:0;
-    transform: translateY(20px);
-    transition:
-      opacity .8s cubic-bezier(.2,.7,.2,1),
-      transform .8s cubic-bezier(.2,.7,.2,1),
-      background .55s cubic-bezier(.2,.7,.2,1),
-      padding .55s cubic-bezier(.2,.7,.2,1),
-      border-color .55s cubic-bezier(.2,.7,.2,1),
-      box-shadow .55s cubic-bezier(.2,.7,.2,1),
-      color .35s cubic-bezier(.2,.7,.2,1);
-  }
-  .reveal-stagger.is-in > *{
-    opacity:1;
-    transform:translateY(0);
-  }
-  .reveal-stagger.is-in > *:nth-child(1){transition-delay:.04s}
-  .reveal-stagger.is-in > *:nth-child(2){transition-delay:.10s}
-  .reveal-stagger.is-in > *:nth-child(3){transition-delay:.16s}
-  .reveal-stagger.is-in > *:nth-child(4){transition-delay:.22s}
-  .reveal-stagger.is-in > *:nth-child(5){transition-delay:.28s}
-  .reveal-stagger.is-in > *:nth-child(6){transition-delay:.34s}
-  .reveal-stagger.is-in > *:nth-child(7){transition-delay:.40s}
-  .reveal-stagger.is-in > *:nth-child(8){transition-delay:.46s}
-  .reveal-stagger.is-in > *:nth-child(9){transition-delay:.52s}
-  .reveal-stagger.is-in > *:nth-child(10){transition-delay:.58s}
-  .reveal-stagger.is-in > *:nth-child(11){transition-delay:.64s}
-  .reveal-stagger.is-in > *:nth-child(12){transition-delay:.70s}
+/* light/dark fades the page as one picture. Every other transition is off while it runs,
+   otherwise 900 elements change colour whenever they feel like it. */
+::view-transition{pointer-events:none}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root){
+  animation-duration:var(--t-theme);
+  animation-timing-function:cubic-bezier(.4,0,.6,1);
+}
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after{transition:none !important}
+@media (prefers-reduced-motion: reduce){
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root){animation:none}
+  .mast-right .live::after, .status-dot::after{display:none}
 }
 
-/* ---------- responsive ---------- */
-/* Intermediate: tighter hero, smaller win numbers, snug padding (zoom-safe) */
+/* responsive */
+/* side index: drop the labels first, then the whole thing, before it runs into the text */
+@media (max-width: 1620px){
+  .indexer .label{display:none}
+}
+@media (max-width: 1380px){
+  .indexer{display:none}
+}
+
+/* small laptops, and everyone browsing at 150% zoom */
 @media (max-width: 1320px){
   main{padding:0 44px 70px}
   .hero h1{font-size:clamp(64px, 10vw, 140px)}
   .win-num{font-size:46px}
   .edu-year{font-size:36px}
   .edu-main h4{font-size:28px}
-  .work-row{grid-template-columns: 110px 1fr 1fr; gap:24px}
+  .work-row{grid-template-columns: 130px 1fr 1fr; gap:32px}
 }
 
 @media (max-width: 1100px){
-  .indexer{display:none}
   .case-file-head{grid-template-columns:1fr;gap:6px}
   .case-ref{text-align:left;white-space:normal}
   .cve-row{grid-template-columns:1fr;gap:12px;padding:18px 0}
-  .cve-row .cvss{max-width:240px}
+  .case-file .cvss{max-width:240px}
   .case-strip{grid-template-columns:1fr;gap:18px}
   .fc-list{grid-template-columns:1fr}
   main{padding:0 32px 60px}
   .hero{grid-template-columns:1fr;gap:40px}
-  .hero-meta{position:static;margin-bottom:24px}
+  .hero-meta{position:static;width:auto;margin-bottom:24px;flex-wrap:wrap;row-gap:6px}
   .hero-left{padding-top:0}
   .hero-right{order:-1}
   .portrait-wrap{max-width:380px;margin:0 auto}
+  .plate-caption{position:static;margin-top:12px}
   .dossier-no{display:none}
   .creds{grid-template-columns:1fr}
   .work-row{grid-template-columns:1fr;gap:14px}
@@ -1685,96 +1649,137 @@ main{
   .skill-cell:nth-child(3n){border-right:1px solid var(--rule)}
   .skill-cell:nth-child(2n){border-right:none}
   .proj, .proj.feat{grid-column:span 12}
-  .wins{grid-template-columns:repeat(2,1fr)}
-  .win:nth-child(2){border-right:none}
-  .win:nth-child(-n+2){border-bottom:1px solid var(--rule)}
-  .timeline{grid-template-columns: 90px 1fr}
-  .timeline::before{left:90px}
+  .proj.lead{flex-direction:column}
+  .proj.lead .proj-plate{flex:none;aspect-ratio:16/9;border-right:none;border-bottom:1px solid var(--rule)}
+  .proj.lead .proj-plate img{padding:14px 14px 38px}
+  .wins{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .win:nth-child(n){border-right:1px solid var(--rule)}
+  .win:nth-child(2n){border-right:none}
+  .win:nth-child(-n+4){border-bottom:1px solid var(--rule)}
+  .timeline{grid-template-columns: 96px 1fr}
+  .timeline::before{left:96px}
+  .tl-year{font-size:30px;padding:26px 20px 0 0}
   .tl-event{grid-template-columns:1fr;gap:4px}
   .tl-cat{justify-self:start}
   .media-card{grid-template-columns:1fr}
-  .plate.size-l, .plate.size-m, .plate.size-s, .plate.size-xl, .plate.size-h, .plate.plate-center{grid-column:span 12}
-  .plate.size-xl[data-cat="events"] .plate-frame{aspect-ratio: 16/9}
+  .media-video{border-right:none;border-bottom:1px solid var(--ink)}
+  .gallery{grid-template-columns:repeat(2,1fr)}
   .two-col{grid-template-columns:1fr}
   .edu-card{grid-template-columns:1fr;gap:14px}
   .edu-grade{text-align:left}
   .contact-grid{grid-template-columns:1fr;gap:36px}
   .section-head{grid-template-columns:1fr;gap:6px}
-  .section-meta{text-align:left}
+  .section-meta{text-align:left;white-space:normal}
   .colophon{grid-template-columns:1fr;gap:32px}
 }
 
 @media (max-width: 600px){
-  .masthead{padding:14px 14px 10px;gap:10px}
+  .masthead{padding:12px 14px 10px;gap:10px;align-items:center}
+  .theme-toggle{width:40px;height:40px}
+  .theme-toggle svg{width:15px;height:15px}
   .case-file-head,.case-desc,.cve-ledger,.case-strip{padding-left:18px;padding-right:18px}
   .finding-crit{margin-left:18px;margin-right:18px;padding:18px}
   .case-file-head h3{font-size:23px}
   .research-lede{font-size:19px}
   .mast-mid{display:none}
-  .mast-left{font-size:9.5px;letter-spacing:.10em;gap:10px;flex-shrink:0}
-  .mast-left > span:not(.stamp){display:none}  /* drop FOLIO marker, keep header lean */
-  .mast-right{gap:12px;font-size:9.5px;letter-spacing:.10em}
-  .mast-right .live{display:none}  /* keep header lean on mobile */
+  .mast-left{font-size:11px;letter-spacing:.10em;gap:10px;flex-shrink:0}
+  .mast-left > span:not(.stamp){display:none}  /* no room for FOLIO */
+  .mast-right{gap:12px;font-size:11px;letter-spacing:.10em}
+  .mast-right .live{display:none}  
   main{padding:0 18px 40px}
   .frame{inset:6px}
   .crop{display:none}
 
-  /* Type: down a tier on small screens */
-  .hero{padding:110px 0 60px}
+  /* less air between sections */
+  .section{padding:96px 0 0}
+  .section-head{margin-bottom:44px}
+  .creds{margin-top:96px}
+  .colophon{margin-top:96px}
+
+  /* smaller type */
+  .hero{padding:104px 0 56px}
   .hero h1{font-size:clamp(48px, 14.5vw, 72px); letter-spacing:-.025em}
   .hero .standfirst{font-size:20px}
   .hero .lede{font-size:14.5px}
 
-  .section-num{font-size:10px}
-  h2.title, .section-head h2{font-size:38px !important}
+  /* hero meta: stack it */
+  .hero-meta{flex-direction:column;gap:7px;padding:12px 0 11px;letter-spacing:.16em}
+  .hero-meta span{justify-content:center}
+  .hero-meta span + span::before{display:none}
+
+  /* photo corner marks used to poke out and make the page scroll sideways */
+  .portrait-wrap::before{top:-24px;left:0}
+  .portrait-wrap::after{bottom:-24px;right:0}
+  .plate-caption{padding-right:20px}
+
+  .hero-cta{gap:10px}
+  .hero-cta .btn{flex:1 1 auto;justify-content:center}
+  .btn{padding:15px 20px 13px}
+
+  .section-num{font-size:11px}
+  .section-title{font-size:38px}
 
   .work-main h3{font-size:24px}
+  .tag{white-space:normal}
   .proj h4{font-size:22px}
   .proj.feat h4{font-size:24px}
+  .proj-body, .proj.lead .proj-body{padding:18px 18px 20px}
+  .voices li{grid-template-columns:1fr}
+  .skills .skill-cell{grid-column:span 12;border-right:none}
+  .win{min-height:200px;padding:28px 18px 22px}
   .win-num{font-size:38px}
+  .win-num.is-words{font-size:28px}
   .win-num small{font-size:14px}
   .win h4{font-size:18px}
   .tl-body h5{font-size:17px}
   .gallery-tabs{flex-wrap:wrap;gap:8px}
-  .gallery-tabs button{font-size:10px;padding:6px 10px}
+  .gallery-tabs button{font-size:11px;padding:12px 16px 10px}
+  .gallery{grid-template-columns:1fr;gap:32px}
   .edu-year{font-size:30px}
   .edu-main h4{font-size:24px}
   .edu-grade b{font-size:28px}
   .contact-lede{font-size:24px}
-  .contact-row{grid-template-columns:80px 1fr auto;gap:14px;padding:14px 0}
-  .contact-row:hover{padding-left:8px}
+  .contact-row{grid-template-columns:80px 1fr auto;gap:14px;padding:16px 0}
   .contact-row .val{font-size:18px}
+  .contact-form{padding:24px 18px}
+  .media-info{padding:26px 20px}
+  .media-info h4{font-size:26px}
 
-  /* Lightbox: bigger touch targets, less padding */
-  .lightbox{padding:3vh 2vw}
-  .lightbox-frame{max-height:94vh}
-  .lightbox-frame img{max-height:74vh}
-  .lightbox-nav{font-size:36px;padding:0 8px}
-  .lightbox-bar{font-size:9.5px;padding:10px 12px}
-  .lightbox-counter button{font-size:9.5px;padding:5px 10px}
+  /* lightbox buttons, thumb sized */
+  .lightbox{padding:2vh 3vw}
+  .lightbox-frame{max-height:92vh;padding:14px 14px 18px}
+  .lightbox-frame img{max-height:64vh}
+  .lightbox-close{position:static;order:-1;align-self:flex-end;margin:0 0 10px;color:var(--ink);border-color:var(--rule-strong);padding:9px 16px}
+  .lightbox-close:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .lightbox-nav{font-size:32px;padding:8px 14px;background:rgba(var(--ink-rgb),.5);border-radius:2px;opacity:.95}
+  .lightbox-nav.prev{left:8px}
+  .lightbox-nav.next{right:8px}
 
-  /* Timeline + gallery filters: keep a single segmented row, scroll if it can't fit */
+  /* filters stay on one row and scroll */
   .tl-filter{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .tl-filter::-webkit-scrollbar{display:none}
-  .tl-filter button{flex:0 0 auto;padding:11px 14px;font-size:9.5px;letter-spacing:.1em;white-space:nowrap}
+  .tl-filter button{flex:0 0 auto;padding:13px 14px;font-size:11px;letter-spacing:.1em;white-space:nowrap}
 
-  /* Timeline: shrink left rail */
-  .timeline{grid-template-columns: 64px 1fr}
-  .timeline::before{left:64px}
-  .tl-events{padding-left:24px}
-  .tl-event::before{left:-30px}
+  /* timeline: one column, year on top */
+  .timeline{grid-template-columns:1fr}
+  .timeline::before{display:none}
+  .tl-year{grid-column:1;text-align:left;font-size:32px;padding:34px 0 0}
+  .tl-year-block:first-child .tl-year{padding-top:6px}
+  .tl-events{grid-column:1;padding:10px 0 6px}
+  .tl-event::before{display:none}
+  .tl-event:hover{padding-left:0}
 
   .colophon{grid-template-columns:1fr}
 }
 
-/* Very small (≤ 380px): final defense — kill any remaining overflow */
+/* 380px and under. If you're testing on a smart fridge, that's on you */
 @media (max-width: 380px){
   main{padding:0 14px 36px}
   .hero h1{font-size:clamp(42px, 15vw, 56px)}
   .hero h1 .row2{padding-left:.4em}
   .creds-list{gap:8px}
-  .cred{padding:8px 10px;font-size:10.5px}
-  .gallery-tabs button{font-size:9.5px;padding:5px 8px;letter-spacing:.10em}
+  .cred{padding:9px 11px 7px;font-size:11px}
+  .gallery-tabs button{font-size:11px;padding:10px 12px 8px;letter-spacing:.10em}
   .win-num{font-size:32px}
   .contact-row{grid-template-columns:64px 1fr auto;gap:10px}
   .contact-row .val{font-size:16px}
@@ -1792,16 +1797,11 @@ main{
     <span class="stamp">DOSSIER · A.B.</span>
     <span>FOLIO 01 / X</span>
   </div>
-  <div class="mast-mid">Anmol Bakshi — Record of work</div>
+  <div class="mast-mid">Anmol Bakshi · Record of work</div>
   <div class="mast-right">
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-      </svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
-      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
     <span class="live">Currently · TCS</span>
     <a href="#contact">Contact →</a>
@@ -1823,7 +1823,7 @@ main{
 
 <main>
 
-  <!-- ============== HERO ============== -->
+  <!-- hero -->
   <section class="hero" id="about">
     <div class="hero-meta">
       <span><b>STATUS</b> · ACTIVE</span>
@@ -1831,7 +1831,7 @@ main{
     </div>
 
     <div class="hero-left">
-      <div class="kicker">Subject — Penetration Tester &amp; Security Researcher</div>
+      <div class="kicker">Subject · Penetration Tester &amp; Security Researcher</div>
       <h1>
         <span class="row1">Anmol</span>
         <span class="row2">Bakshi.</span>
@@ -1856,7 +1856,7 @@ main{
         <img src="images/hero-illustrated.jpg" alt="Anmol Bakshi, illustrated portrait" />
       </div>
       <div class="plate-caption">
-        <span class="num">№ 01 / 06</span>
+        <span class="num">№ 01 / 09</span>
         <span>FIG. 01</span>
       </div>
     </div>
@@ -1874,27 +1874,42 @@ main{
     </div>
   </div>
 
-  <!-- ============== EXPERIENCE ============== -->
+  <!-- experience -->
   <section class="section" id="experience">
     <div class="section-head">
       <div class="section-num">§ II · Experience</div>
       <h2 class="section-title">Work <em>experience.</em></h2>
-      <div class="section-meta">04 entries · 2023 → present</div>
+      <div class="section-meta">05 entries · 2023 → present</div>
     </div>
 
     <div class="work-list">
       <article class="work-row">
         <div class="work-date">
           <b>Current</b>
-          Nov 2025 —
+          Aug 2026 – Present
         </div>
         <div class="work-main">
-          <h3>Systems Engineer <em>(Associate)</em></h3>
-          <p class="work-org"><a href="https://www.tcs.com" target="_blank" rel="noopener noreferrer">Tata Consultancy Services Limited (TCSL)</a></p>
-          <div class="work-status">Currently</div>
+          <h3>Penetration Testing Analyst</h3>
+          <p class="work-org"><a href="https://www.tcs.com" target="_blank" rel="noopener noreferrer">Tata Consultancy Services Limited (TCS)</a></p>
         </div>
         <ul class="work-bullets">
-          <li>Selected via TCS HackQuest Season 9 — Top 6 Ethical Hackers.</li>
+          <li>Executed 10+ penetration tests across web applications, APIs and thick clients.</li>
+          <li>Identified and documented 115+ vulnerabilities, including 4 Critical, 18 High and 43 Medium, with actionable remediation guidance.</li>
+          <li>Authored detailed executive and technical reports, consistently meeting strict SLA deadlines.</li>
+        </ul>
+      </article>
+
+      <article class="work-row">
+        <div class="work-date">
+          <b>Current</b>
+          Nov 2025 – Present
+        </div>
+        <div class="work-main">
+          <h3>Systems Engineer <em>C1</em></h3>
+          <p class="work-org"><a href="https://www.tcs.com" target="_blank" rel="noopener noreferrer">Tata Consultancy Services Limited (TCS)</a></p>
+        </div>
+        <ul class="work-bullets">
+          <li>Selected via TCS HackQuest Season 9 · Top 10 Ethical Hackers.</li>
         </ul>
       </article>
     </div>
@@ -1908,12 +1923,12 @@ main{
     <div class="work-list">
 
       <article class="work-row">
-        <div class="work-date">Jan 2025 — Jun 2025</div>
+        <div class="work-date">Jan 2025 – Jun 2025</div>
         <div class="work-main">
           <h3>Intern</h3>
           <p class="work-org">
             <a href="https://i4c.mha.gov.in/" target="_blank" rel="noopener noreferrer">Indian Cyber Crime Coordination Centre (I4C)</a>
-            — Ministry of Home Affairs
+            · Ministry of Home Affairs
           </p>
         </div>
         <ul class="work-bullets">
@@ -1926,12 +1941,12 @@ main{
       </article>
 
       <article class="work-row">
-        <div class="work-date">Jul 2024 — Sep 2024</div>
+        <div class="work-date">Jul 2024 – Sep 2024</div>
         <div class="work-main">
           <h3>Intern</h3>
           <p class="work-org">
             <a href="https://www.nic.gov.in/" target="_blank" rel="noopener noreferrer">National Informatics Center (NIC)</a>
-            — Govt. of India
+            · Govt. of India
           </p>
         </div>
         <ul class="work-bullets">
@@ -1942,7 +1957,7 @@ main{
       </article>
 
       <article class="work-row">
-        <div class="work-date">Jul 2023 — Oct 2023</div>
+        <div class="work-date">Jul 2023 – Oct 2023</div>
         <div class="work-main">
           <h3>Intern</h3>
           <p class="work-org">
@@ -1959,7 +1974,7 @@ main{
     </div>
   </section>
 
-  <!-- ============== SKILLS ============== -->
+  <!-- skills -->
   <section class="section" id="skills">
     <div class="section-head">
       <div class="section-num">§ III · Skills</div>
@@ -2027,6 +2042,7 @@ main{
         <h4>AI / ML <em>Security</em></h4>
         <div class="skill-tags">
           <span class="tag">ART (Adversarial Robustness Toolbox)</span>
+          <span class="tag">MCP Pentesting</span>
         </div>
       </div>
 
@@ -2042,23 +2058,67 @@ main{
     </div>
   </section>
 
-  <!-- ============== PROJECTS ============== -->
+  <!-- projects -->
   <section class="section" id="projects">
     <div class="section-head">
       <div class="section-num">§ IV · Projects</div>
       <h2 class="section-title">Notable <em>projects.</em></h2>
-      <div class="section-meta">09 entries · public &amp; sealed</div>
+      <div class="section-meta">10 entries · public &amp; sealed</div>
     </div>
 
     <div class="projects">
 
-      <article class="proj feat">
+      <article class="proj feat lead">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 01 — 178,279 hosts cataloged · OPSEC-hardened</div>
+          <img src="images/threat-map.webp" alt="World map of the hosting locations in the AI Attacker Threat Research inventory" loading="lazy" />
+          <div class="proj-plate-label">FIG. 01 · 12,080 IPs mapped · Geolocation by DB-IP</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 01 — Featured</span>
+            <span>№ 01 · Featured</span>
+            <span class="proj-status live">Live · Open source</span>
+          </div>
+          <h4>AI Attacker Threat Research</h4>
+          <p class="proj-desc">
+            Open research into how attackers abuse AI offensive frameworks such as ARTEX, CyberStrikeAI and PentAGI,
+            with dated reports, detection rules and a live infrastructure map. The 22 December 2026 snapshot holds
+            <strong>12,080</strong> unique IPs and <strong>22,947</strong> source records. Reported, derived and
+            unverified evidence stay separate, so it works as a watchlist and not a blind block list.
+          </p>
+          <div class="voices">
+            <h5 class="voices-title">Highlighted by the community</h5>
+            <ul>
+              <li>
+                <span><a href="https://www.linkedin.com/in/ashutoshbarot/" target="_blank" rel="noopener noreferrer">Ashutosh Barot</a> <a href="https://www.linkedin.com/feed/update/urn:li:activity:7528461277417943040/" target="_blank" rel="noopener noreferrer">recommended it to blue teams</a></span>
+                <span class="date">LinkedIn · Nov 2026</span>
+              </li>
+              <li>
+                <span><a href="https://www.linkedin.com/in/nicolas-krassas/" target="_blank" rel="noopener noreferrer">Nicolas Krassas</a> (@Dinosn) <a href="https://x.com/Dinosn/status/2120354211225362880" target="_blank" rel="noopener noreferrer">shared the live map</a></span>
+                <span class="date">X · Nov 2026</span>
+              </li>
+              <li>
+                <span>Built under the guidance of <a href="https://www.linkedin.com/in/cyberrevealer/" target="_blank" rel="noopener noreferrer">Rushi Mehta</a>, who <a href="https://www.linkedin.com/feed/update/urn:li:activity:7532317053186260992/" target="_blank" rel="noopener noreferrer">posted it as a joint warning for CISOs</a></span>
+                <span class="date">LinkedIn · Nov 2026</span>
+              </li>
+            </ul>
+          </div>
+          <div class="proj-tech">
+            <span>Threat intel</span><span>Python</span><span>YARA</span><span>Sigma</span><span>OSINT</span><span>GitHub Actions</span>
+          </div>
+          <div class="proj-links">
+            <a class="proj-link" target="_blank" rel="noopener noreferrer" href="https://ella-bakshi.github.io/ai-attacker-threat-research/">Live map <span class="arr">→</span></a>
+            <a class="proj-link" target="_blank" rel="noopener noreferrer" href="https://github.com/Ella-Bakshi/ai-attacker-threat-research">GitHub <span class="arr">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="proj feat">
+        <div class="proj-plate">
+          <div class="proj-plate-label">FIG. 02 · 178,279 hosts cataloged · OPSEC-hardened</div>
+        </div>
+        <div class="proj-body">
+          <div class="proj-meta">
+            <span>№ 02 · Featured</span>
             <span class="proj-status nda">Sealed · Reported privately</span>
           </div>
           <h4>Indian Government Domain Attack-Surface Scanner &amp; VAPT Pipeline</h4>
@@ -2066,7 +2126,7 @@ main{
             A fully automated, OPSEC-hardened toolkit that discovers, validates, and triages vulnerabilities
             across Indian government web infrastructure (.gov.in / .nic.in). Cataloged <strong>178,279</strong>
             hosts, deep-crawled <strong>33,599</strong> live targets, and surfaced <strong>1,904</strong>
-            triaged findings — <strong>120&nbsp;Critical</strong>, 968&nbsp;High — including exposed .git/ repos,
+            triaged findings (<strong>120&nbsp;Critical</strong>, 968&nbsp;High), including exposed .git/ repos,
             .env files, live AWS key pairs, and private keys embedded in production JS bundles.
             <br><br>
             Every external request routes through a rotating 8-node proxy pool with DoH-over-proxy DNS, so the
@@ -2084,20 +2144,20 @@ main{
 
       <article class="proj feat">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 02 — 1,256 RBI-listed lending apps</div>
+          <div class="proj-plate-label">FIG. 03 · 1,256 RBI-listed lending apps</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 02 — Featured</span>
+            <span>№ 03 · Featured</span>
             <span class="proj-status live">Live</span>
           </div>
-          <h4>Digital Lending Apps — Lookup</h4>
+          <h4>Digital Lending Apps Lookup</h4>
           <p class="proj-desc">
             A searchable, fully-static lookup of the Reserve Bank of India's public list of Digital Lending
-            Apps used by Regulated Entities — banks, NBFCs, and housing-finance companies. <strong>1,256</strong>
+            Apps used by Regulated Entities: banks, NBFCs and housing-finance companies. <strong>1,256</strong>
             listings, one card per entity × app pair, with cross-platform store pills, grievance-officer
             contacts, and a co-lender pivot that jumps to every sibling lender of a shared product.
-            Full-text search runs on MiniSearch, vendored locally — no CDNs at runtime, CSP enforced.
+            Full-text search runs on MiniSearch, vendored locally, with no CDNs at runtime, CSP enforced.
           </p>
           <div class="proj-tech">
             <span>Static Site</span><span>MiniSearch</span><span>RBI Dataset</span><span>CSP</span><span>Light / Dark</span>
@@ -2111,17 +2171,17 @@ main{
 
       <article class="proj feat">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 03 — IPv4 sweep, 70.5M hosts</div>
+          <div class="proj-plate-label">FIG. 04 · IPv4 sweep, 70.5M hosts</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 03 — Featured</span>
+            <span>№ 04 · Featured</span>
             <span class="proj-status live">Live</span>
           </div>
           <h4>Chinese CCTV Exposure in India</h4>
           <p class="proj-desc">
             Interactive map documenting <strong>1,916</strong> internet-facing Chinese-manufactured surveillance
-            cameras across 30 States &amp; UTs — scanned on the MeitY STQC enforcement date (1&nbsp;Apr&nbsp;2026).
+            cameras across 30 States &amp; UTs, scanned on the MeitY STQC enforcement date (1&nbsp;Apr&nbsp;2026).
             Full IPv4 sweep of 70.5M Indian addresses across 27,746 CIDR blocks; 35 camera-specific ports
             probed per host using HTTP headers, favicon hashing, and proprietary protocol fingerprints
             (Dahua/XMEye/Hikvision SDK).
@@ -2138,11 +2198,11 @@ main{
 
       <article class="proj feat">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 04 — Geographic plot, India</div>
+          <div class="proj-plate-label">FIG. 05 · Geographic plot, India</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 04 — Featured</span>
+            <span>№ 05 · Featured</span>
             <span class="proj-status live">Live</span>
           </div>
           <h4>India Cyber Slavery Crime Tracker</h4>
@@ -2162,14 +2222,14 @@ main{
 
       <article class="proj">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 05 — Browser-console pentest engine</div>
+          <div class="proj-plate-label">FIG. 06 · Browser-console pentest engine</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 05</span>
+            <span>№ 06</span>
             <span class="proj-status nda">Private</span>
           </div>
-          <h4>VANTAGE — Web Pentest Toolkit</h4>
+          <h4>VANTAGE: Web Pentest Toolkit</h4>
           <p class="proj-desc">
             Modular browser-console web penetration testing toolkit for authorized VAPT engagements.
             Recursive crawler, <strong>45+</strong> secret patterns, context-aware payload testing, and an
@@ -2178,7 +2238,7 @@ main{
             architecture.
             <br><br>
             Scored <strong>12/16 (75%)</strong> against PortSwigger's Gin &amp; Juice Shop
-            benchmark &mdash; including 7 CRITICAL auto-confirmed findings &mdash; competitive with commercial
+            benchmark, including 7 CRITICAL auto-confirmed findings, competitive with commercial
             scanners from a browser console.
           </p>
           <div class="proj-tech">
@@ -2192,11 +2252,11 @@ main{
 
       <article class="proj">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 06</div>
+          <div class="proj-plate-label">FIG. 07</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 06</span>
+            <span>№ 07</span>
             <span class="proj-status nda">Internal</span>
           </div>
           <h4>Visitor Management System</h4>
@@ -2212,11 +2272,11 @@ main{
 
       <article class="proj">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 07</div>
+          <div class="proj-plate-label">FIG. 08</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 07</span>
+            <span>№ 08</span>
             <span class="proj-status nda">Private</span>
           </div>
           <h4>Linux Hardening Script</h4>
@@ -2232,11 +2292,11 @@ main{
 
       <article class="proj">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 08</div>
+          <div class="proj-plate-label">FIG. 09</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 08</span>
+            <span>№ 09</span>
             <span class="proj-status nda">NDA</span>
           </div>
           <h4>I4C Internal Security Tools</h4>
@@ -2252,11 +2312,11 @@ main{
 
       <article class="proj">
         <div class="proj-plate">
-          <div class="proj-plate-label">FIG. 09</div>
+          <div class="proj-plate-label">FIG. 10</div>
         </div>
         <div class="proj-body">
           <div class="proj-meta">
-            <span>№ 09</span>
+            <span>№ 10</span>
             <span class="proj-status nda">NDA</span>
           </div>
           <h4>Cyber Commandos CTF</h4>
@@ -2273,22 +2333,22 @@ main{
     </div>
   </section>
 
-  <!-- ============== RESEARCH & CVE ============== -->
+  <!-- research & CVEs -->
   <section class="section" id="research">
     <div class="section-head">
       <div class="section-num">§ V · Research</div>
-      <h2 class="section-title">Research &amp; <em>CVEs.</em></h2>
-      <div class="section-meta">3 CVEs · CERT-In coordinated</div>
+      <h2 class="section-title">Research, Bounty &amp; <em>CVEs.</em></h2>
+      <div class="section-meta">9 CVEs · 3 bounties · 1 special mention</div>
     </div>
 
     <p class="research-lede">
-      Vulnerability research disclosed responsibly and coordinated through India's national CERT.
+      Vulnerability research disclosed responsibly and coordinated through India's national CERT and vendor programs.
       Credentials, proof-of-concept code, and internal endpoints are intentionally omitted.
     </p>
 
     <div class="research">
 
-      <!-- Case file 01 — GPON -->
+      <!-- the router one -->
       <article class="case-file">
         <div class="case-file-head">
           <div>
@@ -2367,23 +2427,142 @@ main{
           <h5>ISP TR-069 Auto-Configuration Server (ACS)</h5>
           <p>
             The same research surfaced a fleet-wide mass-compromise path in Asianet Broadband's
-            internet-facing TR-069 ACS — reported to CERT-In and since remediated. Combined, four weaknesses
+            internet-facing TR-069 ACS, reported to CERT-In and since remediated. Combined, four weaknesses
             opened the entire customer fleet:
           </p>
           <ul class="fc-list">
-            <li><b>Unauthenticated registration</b> — enrolment validated only by manufacturer OUI, so a spoofed device could register.</li>
-            <li><b>Universal credentials</b> — identical connection-request credentials pushed to every router; one recovered set reached the whole fleet.</li>
-            <li><b>Unencrypted CWMP</b> — TR-069 traffic ran over plain HTTP, exposing management credentials in transit.</li>
-            <li><b>Hardcoded credentials</b> — firmware and ISP-provisioned credentials stored in device config (CWE-798 / CWE-312).</li>
+            <li><b>Unauthenticated registration</b>: enrolment validated only by manufacturer OUI, so a spoofed device could register.</li>
+            <li><b>Universal credentials</b>: identical connection-request credentials pushed to every router; one recovered set reached the whole fleet.</li>
+            <li><b>Unencrypted CWMP</b>: TR-069 traffic ran over plain HTTP, exposing management credentials in transit.</li>
+            <li><b>Hardcoded credentials</b>: firmware and ISP-provisioned credentials stored in device config (CWE-798 / CWE-312).</li>
           </ul>
         </div>
       </article>
 
-      <!-- Case file 02 — Sanchar Saathi -->
+      <!-- six times "does this user have permission?" and nobody asked -->
       <article class="case-file">
         <div class="case-file-head">
           <div>
-            <div class="case-no">Disclosure 02</div>
+            <div class="case-no">Disclosure 02 · Fixed by vendor</div>
+            <h3>Frappe ERPNext</h3>
+          </div>
+          <div class="case-ref">
+            6 CVEs<br>
+            <span style="color:var(--ink-3)">Published Oct – Nov 2026</span>
+          </div>
+        </div>
+
+        <p class="case-desc">
+          Access-control flaws in ERPNext, an open-source ERP for accounting, stock and invoicing. Six issues were
+          assigned CVEs, all fixed as of versions 15.124.0 and 16.52.0.
+        </p>
+
+        <div class="cve-ledger">
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-134389">CVE-2026-134389</a>
+              <span class="cve-cwe">CWE-862 · Co-finder</span>
+            </div>
+            <div class="cve-main">
+              <h5>Document access through Payment Requests</h5>
+              <p>An Accounts User could point a Payment Request at another company's document and email its contents to any address.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">8.4</span></div>
+              <div class="cvss-meter"><span style="width:84%"></span></div>
+              <span class="cvss-sev">High</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-134411">CVE-2026-134411</a>
+              <span class="cve-cwe">CWE-552</span>
+            </div>
+            <div class="cve-main">
+              <h5>Private e-invoice files exposed</h5>
+              <p>The regional e-invoice endpoint skipped per-record permissions, so a user could read other companies' e-invoice files.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">8.3</span></div>
+              <div class="cvss-meter"><span style="width:83%"></span></div>
+              <span class="cvss-sev">High</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-134432">CVE-2026-134432</a>
+              <span class="cve-cwe">CWE-862 · Co-finder</span>
+            </div>
+            <div class="cve-main">
+              <h5>Missing authorization in stock import</h5>
+              <p>Any signed-in user, even one with no role, could read file contents and create Serial No and Batch records.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">7.1</span></div>
+              <div class="cvss-meter"><span style="width:71%"></span></div>
+              <span class="cvss-sev">High</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-109625">CVE-2026-109625</a>
+              <span class="cve-cwe">CWE-862 · Reporter</span>
+            </div>
+            <div class="cve-main">
+              <h5>Financial data readable without the right role</h5>
+              <p>Several endpoints did not enforce role checks, letting signed-in users read financial data beyond their access.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">7.1</span></div>
+              <div class="cvss-meter"><span style="width:71%"></span></div>
+              <span class="cvss-sev">High</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-134410">CVE-2026-134410</a>
+              <span class="cve-cwe">CWE-862</span>
+            </div>
+            <div class="cve-main">
+              <h5>Missing authorization in the serial and batch ledger</h5>
+              <p>Portal users and users with no role could read item codes, quantities, warehouses, and batch and serial numbers.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">5.3</span></div>
+              <div class="cvss-meter"><span style="width:53%"></span></div>
+              <span class="cvss-sev">Medium</span>
+            </div>
+          </div>
+
+          <div class="cve-row">
+            <div>
+              <a class="cve-id" target="_blank" rel="noopener noreferrer" href="https://cve.circl.lu/vuln/cve-2026-134405">CVE-2026-134405</a>
+              <span class="cve-cwe">CWE-862</span>
+            </div>
+            <div class="cve-main">
+              <h5>Missing authorization in bank transactions</h5>
+              <p>Any signed-in user could read bank transaction metadata belonging to other companies.</p>
+            </div>
+            <div class="cvss">
+              <div class="cvss-top"><span>CVSS 4.0</span><span class="cvss-score">5.3</span></div>
+              <div class="cvss-meter"><span style="width:53%"></span></div>
+              <span class="cvss-sev">Medium</span>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+      <!-- Sanchar Saathi. That is all you get -->
+      <article class="case-file">
+        <div class="case-file-head">
+          <div>
+            <div class="case-no">Disclosure 03</div>
             <h3>Sanchar Saathi Android App</h3>
           </div>
           <div class="case-ref">
@@ -2403,18 +2582,62 @@ main{
         </div>
       </article>
 
+      <!-- bounties. The missing details are missing on purpose, checking the source won't help -->
+      <article class="case-file">
+        <div class="case-file-head">
+          <div>
+            <div class="case-no">Recognition · 2026</div>
+            <h3>Bounties &amp; Special Mentions</h3>
+          </div>
+          <div class="case-ref">3 rewards · 1 mention<br/>Details withheld</div>
+        </div>
+        <div class="cve-ledger">
+          <div class="cve-row">
+            <div><span class="cve-id">OnePlus SRC</span><span class="cve-cwe">Sep – Oct 2026</span></div>
+            <div class="cve-main">
+              <h5>Two findings rewarded</h5>
+              <p>$300 in total through the OnePlus Security Response Center.</p>
+            </div>
+            <div class="cvss"><span class="cvss-sev">Bounty</span></div>
+          </div>
+          <div class="cve-row">
+            <div><span class="cve-id">Intigriti</span><span class="cve-cwe">Dec 2026</span></div>
+            <div class="cve-main">
+              <h5>One finding rewarded</h5>
+              <p>Valid report submitted through the Intigriti platform.</p>
+            </div>
+            <div class="cvss"><span class="cvss-sev">Bounty</span></div>
+          </div>
+          <div class="cve-row">
+            <div><a class="cve-id" href="https://msrc.microsoft.com/special-mention" target="_blank" rel="noopener noreferrer">Microsoft MSRC</a><span class="cve-cwe">2026</span></div>
+            <div class="cve-main">
+              <h5>Special Mention</h5>
+              <p>Microsoft Researcher Recognition Program, listed as “seelie”.</p>
+            </div>
+            <div class="cvss"><span class="cvss-sev">Special mention</span></div>
+          </div>
+        </div>
+      </article>
+
     </div>
   </section>
 
-  <!-- ============== WINS ============== -->
+  <!-- wins -->
   <section class="section" id="wins">
     <div class="section-head">
       <div class="section-num">§ VI · Wins</div>
       <h2 class="section-title">Notable <em>wins.</em></h2>
-      <div class="section-meta">05 distinctions</div>
+      <div class="section-meta">06 distinctions</div>
     </div>
 
     <div class="wins">
+      <article class="win">
+        <div>
+          <div class="win-num">Top 3</div>
+          <h4>Autonomous Cybersecurity <em>Hothouse</em></h4>
+        </div>
+        <p>TCSL &amp; Tata Sons · Hyderabad · Dec 2026</p>
+      </article>
       <article class="win">
         <div>
           <div class="win-num">67<small>/589</small></div>
@@ -2445,7 +2668,7 @@ main{
       </article>
       <article class="win">
         <div>
-          <div class="win-num" style="font-size:34px;line-height:1.05"><em>Hacker /<br/>Professional</em></div>
+          <div class="win-num is-words"><em>Hacker /<br/>Professional</em></div>
           <h4>Hack The Box</h4>
         </div>
         <p>Active rank · Ongoing</p>
@@ -2453,7 +2676,7 @@ main{
     </div>
   </section>
 
-  <!-- ============== TIMELINE ============== -->
+  <!-- timeline -->
   <section class="section" id="timeline">
     <div class="section-head">
       <div class="section-num">§ VII · Timeline</div>
@@ -2467,6 +2690,7 @@ main{
         <button data-filter="work">Work</button>
         <button data-filter="cert">Certifications</button>
         <button data-filter="achievement">Achievements</button>
+        <button data-filter="teaching">Teaching</button>
         <button data-filter="education">Education</button>
       </div>
 
@@ -2476,13 +2700,43 @@ main{
           <div class="tl-year">2026</div>
           <div class="tl-events">
             <div class="tl-event" data-cat="achievement">
-              <span class="tl-date">May · 2026</span>
-              <div class="tl-body"><h5>HTB Global Cyber Skills Benchmark</h5><p>Project Nightfall — Top 67 / 589 globally (TCS).</p></div>
+              <span class="tl-date">Dec 16–18 · 2026</span>
+              <div class="tl-body"><h5>Autonomous Cybersecurity Hothouse · Top 3</h5><p>By TCSL and Tata Sons, at TCS Synergy Park, Hyderabad.</p></div>
               <span class="tl-cat">Achievement</span>
+            </div>
+            <div class="tl-event" data-cat="achievement">
+              <span class="tl-date">Dec · 2026</span>
+              <div class="tl-body"><h5>Bug bounty · Intigriti</h5><p>Rewarded for a valid vulnerability report.</p></div>
+              <span class="tl-cat">Achievement</span>
+            </div>
+            <div class="tl-event" data-cat="teaching">
+              <span class="tl-date">Nov 16–18 · 2026</span>
+              <div class="tl-body"><h5>Expert lecture series at Rashtriya Raksha University</h5><p>Web application penetration testing for officials of critical ministries.</p></div>
+              <span class="tl-cat">Teaching</span>
+            </div>
+            <div class="tl-event" data-cat="achievement">
+              <span class="tl-date">Sep – Oct · 2026</span>
+              <div class="tl-body"><h5>Bug bounty · OnePlus Security Response Center</h5><p>Two findings rewarded · $300 total.</p></div>
+              <span class="tl-cat">Achievement</span>
+            </div>
+            <div class="tl-event" data-cat="work">
+              <span class="tl-date">Aug · 2026</span>
+              <div class="tl-body"><h5>Penetration Testing Analyst at TCS</h5><p>Web, API and thick client penetration testing.</p></div>
+              <span class="tl-cat">Work</span>
             </div>
             <div class="tl-event" data-cat="achievement">
               <span class="tl-date">Jun 4 · 2026</span>
               <div class="tl-body"><h5><a href="https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES01&amp;VLCODE=CIVN-2026-0288" target="_blank" rel="noopener noreferrer">GPON CVEs · CERT-In CIVN-2026-0288</a></h5><p>Three CVEs assigned · made public 04 Jun 2026.</p></div>
+              <span class="tl-cat">Achievement</span>
+            </div>
+            <div class="tl-event" data-cat="achievement">
+              <span class="tl-date">May · 2026</span>
+              <div class="tl-body"><h5>HTB Global Cyber Skills Benchmark</h5><p>Project Nightfall · Top 67 / 589 globally (TCS).</p></div>
+              <span class="tl-cat">Achievement</span>
+            </div>
+            <div class="tl-event" data-cat="achievement">
+              <span class="tl-date">2026</span>
+              <div class="tl-body"><h5><a href="https://msrc.microsoft.com/special-mention" target="_blank" rel="noopener noreferrer">MSRC Special Mention</a></h5><p>Microsoft Researcher Recognition Program, for a Windows report.</p></div>
               <span class="tl-cat">Achievement</span>
             </div>
           </div>
@@ -2503,16 +2757,16 @@ main{
             </div>
             <div class="tl-event" data-cat="achievement">
               <span class="tl-date">May 1–3 · 2025</span>
-              <div class="tl-body"><h5>Pentathon 2025 Finalist</h5><p>NCIIPC-AICTE — 17th Rank.</p></div>
+              <div class="tl-body"><h5>Pentathon 2025 Finalist</h5><p>NCIIPC-AICTE · 17th Rank.</p></div>
               <span class="tl-cat">Achievement</span>
             </div>
             <div class="tl-event" data-cat="achievement">
               <span class="tl-date">Feb 28 · 2025</span>
-              <div class="tl-body"><h5>TCS HackQuest S9 — Top 6</h5><p>Award ceremony.</p></div>
+              <div class="tl-body"><h5>TCS HackQuest S9 · Top 6</h5><p>Award ceremony.</p></div>
               <span class="tl-cat">Achievement</span>
             </div>
             <div class="tl-event" data-cat="work">
-              <span class="tl-date">Jan 1 — Jun 7 · 2025</span>
+              <span class="tl-date">Jan 1 – Jun 7 · 2025</span>
               <div class="tl-body"><h5>Intern at I4C</h5><p>Ministry of Home Affairs.</p></div>
               <span class="tl-cat">Internship</span>
             </div>
@@ -2528,7 +2782,7 @@ main{
               <span class="tl-cat">Cert</span>
             </div>
             <div class="tl-event" data-cat="work">
-              <span class="tl-date">Jul — Sep · 2024</span>
+              <span class="tl-date">Jul – Sep · 2024</span>
               <div class="tl-body"><h5>Intern at NIC</h5><p>Government of India.</p></div>
               <span class="tl-cat">Internship</span>
             </div>
@@ -2544,7 +2798,7 @@ main{
             </div>
             <div class="tl-event" data-cat="achievement">
               <span class="tl-date">Jan 7 · 2024</span>
-              <div class="tl-body"><h5>SAMPDA IoT CTF — AIR 1</h5><p>Gujarat University &amp; DRDO.</p></div>
+              <div class="tl-body"><h5>SAMPDA IoT CTF · AIR 1</h5><p>Gujarat University &amp; DRDO.</p></div>
               <span class="tl-cat">Achievement</span>
             </div>
           </div>
@@ -2559,7 +2813,7 @@ main{
               <span class="tl-cat">Cert</span>
             </div>
             <div class="tl-event" data-cat="work">
-              <span class="tl-date">Jul — Oct · 2023</span>
+              <span class="tl-date">Jul – Oct · 2023</span>
               <div class="tl-body"><h5>Intern at <a href="https://www.aksitservices.co.in/" target="_blank" rel="noopener noreferrer">AKS IT Services</a></h5><p>Security Assessments.</p></div>
               <span class="tl-cat">Internship</span>
             </div>
@@ -2570,7 +2824,7 @@ main{
           <div class="tl-year">2021</div>
           <div class="tl-events">
             <div class="tl-event" data-cat="education">
-              <span class="tl-date">2021 — 2025</span>
+              <span class="tl-date">2021 – 2025</span>
               <div class="tl-body"><h5>B.Tech CS (Specialization in Cyber Security)</h5><p>Rashtriya Raksha University.</p></div>
               <span class="tl-cat">Education</span>
             </div>
@@ -2581,7 +2835,7 @@ main{
     </div>
   </section>
 
-  <!-- ============== MEDIA ============== -->
+  <!-- media -->
   <section class="section" id="media">
     <div class="section-head">
       <div class="section-num">§ VIII · Featured</div>
@@ -2591,26 +2845,27 @@ main{
 
     <article class="media-card">
       <div class="media-video">
-        <button type="button" class="video-facade" id="ddnewsPlay" aria-label="Play DD News segment — loads a YouTube embed">
+        <button type="button" class="video-facade" id="ddnewsPlay">
           <span class="vf-ring"><span class="vf-play"></span></span>
           <span class="vf-label">Play · DD News segment</span>
+          <span class="vf-note">Playing this loads YouTube, which sends data to Google.</span>
         </button>
       </div>
       <div class="media-info">
         <div class="media-source">DD News · National</div>
         <h4>National news segment</h4>
-        <p>Featured in DD News coverage discussing impact of publically accessible cameras.</p>
+        <p>Featured in DD News coverage discussing impact of publicly accessible cameras.</p>
         <a class="proj-link" target="_blank" rel="noopener noreferrer" href="https://youtu.be/aLOZ5GwKGFs?si=BEIusUU1o8A4PCGP&t=796">Watch on YouTube <span class="arr">→</span></a>
       </div>
     </article>
   </section>
 
-  <!-- ============== GALLERY ============== -->
+  <!-- gallery -->
   <section class="section" id="gallery">
     <div class="section-head">
       <div class="section-num">§ IX · Milestones</div>
       <h2 class="section-title">Moments &amp; <em>milestones.</em></h2>
-      <div class="section-meta">06 entries</div>
+      <div class="section-meta">09 entries</div>
     </div>
 
     <div class="gallery-tabs" id="galTabs">
@@ -2621,81 +2876,111 @@ main{
 
     <div class="gallery" id="gal">
 
-      <!-- Row 1: featured cert + supporting cert. 7+5 -->
-      <figure class="plate size-l" data-cat="certificates" data-src="images/tcs-hackquest-cert.jpg" data-title="TCS HackQuest S9" data-caption="Top 6 — Feb 2025">
-        <div class="plate-frame"><img src="images/tcs-hackquest-cert.jpg" alt="TCS HackQuest Season 9 Certificate" loading="lazy"></div>
+      <figure class="plate" data-cat="certificates" data-src="images/hothouse-top3.jpg" data-title="Hothouse · Top 3" data-caption="TCSL and Tata Sons, Dec 2026">
+        <div class="plate-frame"><img src="images/hothouse-top3.jpg" alt="Letter for a Top 3 position at the Autonomous Cybersecurity Hothouse 2026" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.01</span>
-          <b>TCS HackQuest S9</b>
-          <span class="meta">Top 6 · Feb 2025</span>
+          <b>Hothouse · Top 3</b>
+          <span class="meta">Dec 2026</span>
         </figcaption>
       </figure>
 
-      <figure class="plate size-m" data-cat="certificates" data-src="images/pentathon-cert.jpg" data-title="Pentathon 2025" data-caption="NCIIPC-AICTE Grand Finale">
-        <div class="plate-frame"><img src="images/pentathon-cert.jpg" alt="NCIIPC Pentathon 2025 Certificate" loading="lazy"></div>
+      <figure class="plate" data-cat="certificates" data-src="images/hothouse-cert.jpg" data-title="Hothouse · Certificate" data-caption="TCS Synergy Park, Hyderabad, 16–18 Dec 2026">
+        <div class="plate-frame"><img src="images/hothouse-cert.jpg" alt="Autonomous Cybersecurity Hothouse certificate for Anmol Bakshi" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.02</span>
-          <b>Pentathon 2025</b>
-          <span class="meta">Finalist · NCIIPC-AICTE</span>
+          <b>Hothouse · Certificate</b>
+          <span class="meta">Dec 2026</span>
         </figcaption>
       </figure>
 
-      <!-- Row 2: SAMPDA standalone event at native ratio. 6 cols centered -->
-      <figure class="plate size-h plate-center" data-cat="events" data-src="images/sampda-award.jpg" data-title="SAMPDA IoT CTF" data-caption="All India Rank 1 — DRDO">
-        <div class="plate-frame"><img src="images/sampda-award.jpg" alt="SAMPDA IoT CTF Award" loading="lazy"></div>
+      <figure class="plate" data-cat="certificates" data-src="images/rru-appreciation.jpg" data-title="RRU · Appreciation" data-caption="Expert lecture series, Nov 2026">
+        <div class="plate-frame"><img src="images/rru-appreciation.jpg" alt="Letter of Appreciation from Rashtriya Raksha University" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.03</span>
-          <b>SAMPDA IoT CTF — AIR 1</b>
-          <span class="meta">Gujarat U. × DRDO CoE · Jan 2024</span>
+          <b>RRU · Appreciation</b>
+          <span class="meta">Nov 2026</span>
         </figcaption>
       </figure>
 
-      <!-- SECEX trio — same event. Sub-divider + 4+4+4 row -->
-      <div class="plate-group-divider">
-        <span class="pgd-num">§ Series</span>
-        <span class="pgd-title">CII SECEX 2024 — RRU Delegation</span>
-        <span class="pgd-meta">Three plates · NCIIPC × SASTRA · April 2024</span>
-      </div>
-
-      <figure class="plate size-s" data-cat="events" data-src="images/secex-group-building.jpg" data-title="CII SECEX 2024" data-caption="NCIIPC &amp; SASTRA (RRU)">
-        <div class="plate-frame"><img src="images/secex-group-building.jpg" alt="CII SECEX 2024 Group Photo" loading="lazy"></div>
+      <figure class="plate" data-cat="certificates" data-src="images/pentathon-cert.jpg" data-title="Pentathon 2025" data-caption="NCIIPC-AICTE Grand Finale, May 2025">
+        <div class="plate-frame"><img src="images/pentathon-cert.jpg" alt="NCIIPC Pentathon 2025 certificate" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.04</span>
-          <b>SECEX · Venue</b>
-          <span class="meta">Group photograph</span>
+          <b>Pentathon 2025</b>
+          <span class="meta">May 2025</span>
         </figcaption>
       </figure>
 
-      <figure class="plate size-s" data-cat="events" data-src="images/secex-group-stage.jpg" data-title="CII SECEX 2024 — Stage" data-caption="NCIIPC &amp; SASTRA (RRU)">
-        <div class="plate-frame"><img src="images/secex-group-stage.jpg" alt="CII SECEX 2024 Stage" loading="lazy"></div>
+      <figure class="plate" data-cat="certificates" data-src="images/tcs-hackquest-cert.jpg" data-title="TCS HackQuest S9" data-caption="Top 6, Feb 2025">
+        <div class="plate-frame"><img src="images/tcs-hackquest-cert.jpg" alt="TCS HackQuest Season 9 certificate" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.05</span>
-          <b>SECEX · Stage</b>
-          <span class="meta">On-stage capture</span>
+          <b>TCS HackQuest S9</b>
+          <span class="meta">Feb 2025</span>
         </figcaption>
       </figure>
 
-      <figure class="plate size-s" data-cat="events" data-src="images/secex-team.jpg" data-title="CII SECEX 2024 — Team" data-caption="NCIIPC &amp; SASTRA (RRU)">
-        <div class="plate-frame"><img src="images/secex-team.jpg" alt="CII SECEX 2024 Team" loading="lazy"></div>
+      <figure class="plate" data-cat="events" data-src="images/secex-group-building.jpg" data-title="CII SECEX · Venue" data-caption="NCIIPC and SASTRA (RRU), Apr 2024">
+        <div class="plate-frame"><img src="images/secex-group-building.jpg" alt="CII SECEX 2024 group photo at the venue" loading="lazy"></div>
         <figcaption class="plate-cap">
           <span class="fig">FIG.06</span>
-          <b>SECEX · Team</b>
-          <span class="meta">Full delegation</span>
+          <b>CII SECEX · Venue</b>
+          <span class="meta">Apr 2024</span>
+        </figcaption>
+      </figure>
+
+      <figure class="plate" data-cat="events" data-src="images/secex-group-stage.jpg" data-title="CII SECEX · Stage" data-caption="NCIIPC and SASTRA (RRU), Apr 2024">
+        <div class="plate-frame"><img src="images/secex-group-stage.jpg" alt="CII SECEX 2024 participants on stage" loading="lazy"></div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.07</span>
+          <b>CII SECEX · Stage</b>
+          <span class="meta">Apr 2024</span>
+        </figcaption>
+      </figure>
+
+      <figure class="plate" data-cat="events" data-src="images/secex-team.jpg" data-title="CII SECEX · Team" data-caption="NCIIPC and SASTRA (RRU), Apr 2024">
+        <div class="plate-frame"><img src="images/secex-team.jpg" alt="CII SECEX 2024 delegation" loading="lazy"></div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.08</span>
+          <b>CII SECEX · Team</b>
+          <span class="meta">Apr 2024</span>
+        </figcaption>
+      </figure>
+
+      <figure class="plate" data-cat="events" data-src="images/sampda-award.jpg" data-title="SAMPDA IoT CTF" data-caption="All India Rank 1, Gujarat University and DRDO, Jan 2024">
+        <div class="plate-frame"><img src="images/sampda-award.jpg" alt="Anmol Bakshi receiving the SAMPDA IoT CTF award" loading="lazy"></div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.09</span>
+          <b>SAMPDA IoT CTF</b>
+          <span class="meta">Jan 2024</span>
         </figcaption>
       </figure>
 
     </div>
   </section>
 
-  <!-- ============== VOLUNTEERING + EDUCATION ============== -->
+  <!-- volunteering and education -->
   <section class="section" id="volunteering">
     <div class="section-head">
       <div class="section-num">§ X · Community</div>
       <h2 class="section-title">Community <em>involvement.</em></h2>
-      <div class="section-meta">02 entries</div>
+      <div class="section-meta">03 entries</div>
     </div>
 
     <div class="two-col">
+      <article class="card wide">
+        <div class="corner">Nov 2026</div>
+        <h4>External Instructor &amp; Speaker</h4>
+        <p class="org"><a href="https://rru.ac.in/school/sitaics" target="_blank" rel="noopener noreferrer">Rashtriya Raksha University · SITAICS</a></p>
+        <ul class="work-bullets">
+          <li>Delivered a three-day expert lecture series to officials of critical ministries, 16–18 November 2026.</li>
+          <li>Covered web application penetration testing and lab setup, injection and authentication flaws, access control, file handling and business logic.</li>
+          <li>Received a <a href="#gallery">Letter of Appreciation</a> from the university.</li>
+          <li>With thanks to my mentor, <a href="https://rru.ac.in/people/8be444b7-e23f-4a09-b40a-d3c9defe1167" target="_blank" rel="noopener noreferrer">Pranjal Upadhyay</a>, and my alma mater for the chance to teach people who secure India's critical information infrastructure.</li>
+        </ul>
+      </article>
+
       <article class="card">
         <div class="corner">2021 &amp; 2022</div>
         <h4>Convocation Control Center Member</h4>
@@ -2741,7 +3026,7 @@ main{
     </div>
   </section>
 
-  <!-- ============== CONTACT ============== -->
+  <!-- contact -->
   <section class="section" id="contact">
     <div class="section-head">
       <div class="section-num">§ XII · Contact</div>
@@ -2811,32 +3096,33 @@ main{
           <input type="text" name="website" tabindex="-1" autocomplete="off" />
         </div>
         <button type="submit" class="btn btn-submit">Send dispatch <span class="arr">→</span></button>
-        <div id="formMsg" style="margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;"></div>
+        <p class="form-note">This opens your own email app. I only use your details to reply. <a href="privacy.html">Privacy</a></p>
+        <div id="formMsg" role="status" style="margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;"></div>
       </form>
     </div>
   </section>
 
-  <!-- ============== COLOPHON ============== -->
+  <!-- colophon -->
   <footer class="colophon">
     <div class="col">
       <h6>Outbound.</h6>
-      <p><a href="https://github.com/Ella-Bakshi" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/anmolbakshi24/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://profile.hackthebox.com/profile/019c7471-3cf7-7399-a4fc-54ed85463408" target="_blank" rel="noopener noreferrer">HackTheBox</a></p>
+      <p><a href="https://github.com/Ella-Bakshi" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/anmolbakshi24/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://profile.hackthebox.com/profile/019c7471-3cf7-7399-a4fc-54ed85463408" target="_blank" rel="noopener noreferrer">HackTheBox</a> · <a href="privacy.html">Privacy</a></p>
     </div>
     <div class="col-end">
-      <span>© Anmol Bakshi · 2026</span>
-      <span>Designed &amp; built — Anmol Bakshi</span>
+      <span>© Anmol Bakshi · 2027</span>
+      <span>Designed &amp; built · Anmol Bakshi</span>
       <span>End of dossier.</span>
     </div>
   </footer>
 
 </main>
 
-<!-- lightbox -->
+<!-- lightbox, empty until you click a photo -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
   <button class="lightbox-nav prev" id="lbPrev" aria-label="Previous">‹</button>
   <div class="lightbox-frame">
     <button class="lightbox-close" id="lbClose">Close ✕</button>
-    <img id="lbImg" alt="" />
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="lbImg" alt="" />
     <div class="lightbox-cap">
       <span id="lbTitle"></span>
       <span id="lbSub"></span>
@@ -2846,8 +3132,7 @@ main{
 </div>
 
 <script src="app.js"></script>
-<!-- shadow-metrics beacon (private, first-party analytics; no cookies) -->
-<!-- data-* config because script-src 'self' forbids inline scripts -->
-<script src="/beacon.js" defer data-endpoint="https://vitals.anmolbakshi.com/api/vitals" data-site="anmolbakshi.com"></script>
+<!-- not malware. not minified by accident either -->
+<script src="vault.js" defer></script>
 </body>
 </html>

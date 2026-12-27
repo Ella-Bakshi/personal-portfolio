@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="description" content="How anmolbakshi.com and blog.anmolbakshi.com handle personal data." />
+<link rel="canonical" href="https://anmolbakshi.com/privacy.html" />
+<title>Privacy · Anmol Bakshi</title>
+<link href="fonts.css" rel="stylesheet" />
+<script src="theme-init.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f3ebd9'/%3E%3Ctext x='50' y='72' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='70' fill='%23241e16'%3EA%3C/text%3E%3C/svg%3E" />
+<style>
+:root{
+  --paper:oklch(0.965 0.012 82);
+  --ink:oklch(0.205 0.015 250);
+  --ink-2:oklch(0.38 0.013 250);
+  --ink-3:oklch(0.47 0.010 250);
+  --rule:oklch(0.78 0.012 80);
+  --vermillion:oklch(0.51 0.155 32);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:oklch(0.165 0.012 250);
+  --ink:oklch(0.93 0.018 82);
+  --ink-2:oklch(0.78 0.018 82);
+  --ink-3:oklch(0.65 0.014 82);
+  --rule:oklch(0.34 0.014 250);
+  --vermillion:oklch(0.68 0.165 35);
+  color-scheme:dark;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Inter Tight",system-ui,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--vermillion);outline-offset:3px}
+main{max-width:720px;margin:0 auto;padding:clamp(32px,7vw,88px) 20px 64px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+a{color:inherit;text-decoration:none;border-bottom:1px solid var(--vermillion)}
+a:hover{color:var(--vermillion)}
+.back{display:inline-block;padding:6px 0;border-bottom:none;color:var(--ink-2)}
+.num{color:var(--vermillion);margin:40px 0 14px}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,9vw,76px);line-height:1;letter-spacing:-.015em}
+h1 em{color:var(--ink-2)}
+.lede{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:22px;line-height:1.35;color:var(--ink-2);border-left:2px solid var(--vermillion);padding-left:18px;margin:26px 0 12px}
+h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:27px;line-height:1.15;border-top:1px solid var(--rule);padding-top:22px;margin:34px 0 10px}
+p,li{color:var(--ink-2)}
+p + p{margin-top:12px}
+ul{padding-left:20px}
+li{margin-top:7px}
+li::marker{color:var(--vermillion)}
+b{color:var(--ink);font-weight:600}
+.foot{border-top:1px solid var(--ink);margin-top:44px;padding-top:18px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<main>
+  <a class="back mono" href="/">← Back to dossier</a>
+  <p class="num mono">§ Privacy · Updated 25 Dec 2026</p>
+  <h1>Your data, <em>briefly.</em></h1>
+  <p class="lede">No analytics, no ads, no cookies. The little that is left is explained below.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Anmol Bakshi, India. This page covers anmolbakshi.com and blog.anmolbakshi.com. For any privacy question, use the email address in the <a href="/#contact">contact section</a>.</p>
+
+  <h2>What is processed, and why</h2>
+  <ul>
+    <li><b>Hosting logs.</b> Both sites run on GitHub Pages. GitHub logs visitor IP addresses to keep the service secure. I can't see those logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub privacy statement</a>.</li>
+    <li><b>Email you send me.</b> The contact form opens your own email app, and nothing is stored on this site. I get your name, address and message, and use them only to reply.</li>
+    <li><b>Video.</b> The DD News clip loads from YouTube only after you press play. Google then receives your IP address and device details under the <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google privacy policy</a>.</li>
+    <li><b>Light or dark theme.</b> If you switch it, your browser remembers the choice in local storage. It is never sent anywhere.</li>
+  </ul>
+
+  <h2>Legal basis</h2>
+  <p>Under the GDPR, hosting and replying to your email rest on legitimate interests: running a secure site and answering people who write to me. The video loads only when you choose to play it. Under India's Digital Personal Data Protection Act, 2023, I use what you voluntarily send me for the purpose you sent it.</p>
+
+  <h2>How long it is kept</h2>
+  <p>Contact emails are deleted once your question is answered, unless we are working together or the law requires me to keep them. Past contact emails and earlier analytics records have already been deleted. GitHub and Google set their own periods.</p>
+
+  <h2>Sharing</h2>
+  <p>I don't sell or share your data. GitHub, Google and my email provider may process it outside your country under their own safeguards.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask for a copy of your data, or have it corrected or erased. You can also object to its use or raise a grievance. Write to me first and I will reply within 30 days. You can also complain to your local data protection authority in the EU, or to the Data Protection Board of India.</p>
+
+  <p class="foot mono">© Anmol Bakshi · 2027</p>
+</main>
+</body>
+</html>

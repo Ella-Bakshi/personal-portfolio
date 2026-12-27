@@ -1,8 +1,7 @@
 (function(){
   'use strict';
 
-  /* ------- DD News video: click-to-load facade (no third-party / YouTube player until the
-     visitor opts in, so the page loads with a clean console) ------- */
+  /* DD News clip. YouTube loads when you click it and not one request earlier */
   var ddBtn = document.getElementById('ddnewsPlay');
   if(ddBtn){
     ddBtn.addEventListener('click', function(){
@@ -18,7 +17,7 @@
     });
   }
 
-  /* ------- section index spy ------- */
+  /* side index: highlight the section you are in */
   var indexerLinks = document.querySelectorAll('.indexer a');
   var sections = Array.from(indexerLinks).map(function(a){
     return document.getElementById(a.dataset.target);
@@ -37,7 +36,7 @@
   window.addEventListener('scroll', updateIndexer, {passive:true});
   updateIndexer();
 
-  /* ------- timeline filter ------- */
+  /* timeline filter */
   var tlFilter = document.getElementById('tlFilter');
   var tlEvents = document.querySelectorAll('.tl-event');
   var tlYearBlocks = document.querySelectorAll('.tl-year-block');
@@ -52,7 +51,7 @@
         var match = (f === 'all' || ev.dataset.cat === f);
         ev.classList.toggle('hide', !match);
       });
-      // hide year blocks with zero visible events
+      // hide empty years, gaps invite questions
       tlYearBlocks.forEach(function(yb){
         var visible = yb.querySelectorAll('.tl-event:not(.hide)');
         var year = yb.querySelector('.tl-year');
@@ -65,7 +64,7 @@
     });
   }
 
-  /* ------- gallery filter ------- */
+  /* gallery filter */
   var galTabs = document.getElementById('galTabs');
   var plates = document.querySelectorAll('#gal .plate');
   if(galTabs){
@@ -82,66 +81,71 @@
     });
   }
 
-  /* ------- scroll reveal ------- */
-  (function setupReveal(){
-    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if(!('IntersectionObserver' in window)) return;
+  /* entrances. Same code on the blog, so fix bugs twice */
+  (function(){
+    var root = document.documentElement;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(still || !('IntersectionObserver' in window)){ root.classList.remove('motion-wait'); return; }
 
-    // Auto-tag elements
-    var heads = document.querySelectorAll('.section-head');
-    heads.forEach(function(h){
-      h.classList.add('reveal-head');
-      var num = h.querySelector('.section-num');
-      var title = h.querySelector('.section-title');
-      if(num) num.classList.add('reveal');
-      if(title) title.classList.add('reveal-title');
-    });
-
-    // Stagger containers per section body
-    var staggerSelectors = [
-      '.work-list',
-      '.skills-grid',
-      '.projects-grid',
-      '.wins-grid',
-      '.tl-events',
-      '.media-grid',
-      '.gallery-grid',
-      '.vol-list',
-      '.edu-list',
-      '.contact-grid'
+    var SELECTORS = [
+      '.hero .hero-meta',
+      '.hero h1',
+      '.hero .lede',
+      '.portrait-wrap',
+      '.plate-caption',
+      '.section-num',
+      '.section-title',
+      '.section-meta',
+      '.creds > *',
+      '.work-list > *',
+      '.skills > *',
+      '.projects > *',
+      '.research > *',
+      '.wins > *',
+      '.tl-filter',
+      '.tl-year',
+      '.tl-events > *',
+      '.media-card',
+      '.gallery-tabs',
+      '.gallery > *',
+      '.two-col > *',
+      '.edu-card',
+      '.contact-grid > *'
     ];
-    staggerSelectors.forEach(function(sel){
-      document.querySelectorAll(sel).forEach(function(el){
-        el.classList.add('reveal-stagger');
-      });
-    });
+    document.querySelectorAll(SELECTORS.join(',')).forEach(function(el){ el.classList.add('rise'); });
+    document.querySelectorAll('.section-head').forEach(function(el){ el.classList.add('rule-in'); });
 
-    // Hero lede + meta — fade up on load
-    var heroBits = document.querySelectorAll('.hero .lede, .hero .hero-meta, .hero h1, .portrait-wrap, .plate-caption');
-    heroBits.forEach(function(el){ el.classList.add('reveal'); });
-
+    /* things that show up together go one after another, 60ms apart */
     var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          en.target.classList.add('is-in');
-          io.unobserve(en.target);
-        }
+      entries.filter(function(en){ return en.isIntersecting; })
+        .sort(function(a, b){
+          return (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left);
+        })
+        .forEach(function(en, i){
+          var el = en.target;
+          io.unobserve(el);
+          el.style.setProperty('--rise-delay', Math.min(i, 8) * 60 + 'ms');
+          el.classList.add('is-in');
+        });
+      /* you scrolled past it before it could make an entrance. no hard feelings, just show it */
+      document.querySelectorAll('.rise:not(.is-in), .rule-in:not(.is-in)').forEach(function(el){
+        if(el.getBoundingClientRect().bottom >= 0) return;
+        io.unobserve(el);
+        el.classList.remove('rise', 'rule-in');
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.rise, .rule-in').forEach(function(el){ io.observe(el); });
 
-    document.querySelectorAll('.reveal, .reveal-title, .reveal-stagger, .section-head').forEach(function(el){
-      io.observe(el);
+    /* played once, now clean up. Leftover classes are how hover effects break */
+    document.addEventListener('animationend', function(e){
+      if(e.animationName !== 'rise' && e.animationName !== 'rule-in') return;
+      e.target.classList.remove(e.animationName, 'is-in');
+      e.target.style.removeProperty('--rise-delay');
     });
-
-    // Hero items fire on load (they may already be above threshold)
-    requestAnimationFrame(function(){
-      document.querySelectorAll('.hero .reveal').forEach(function(el, i){
-        setTimeout(function(){ el.classList.add('is-in'); }, 80 + i * 90);
-      });
-    });
+    root.classList.remove('motion-wait');
   })();
 
-  /* ------- lightbox ------- */
+  /* lightbox */
   var lb = document.getElementById('lightbox');
   var lbImg = document.getElementById('lbImg');
   var lbTitle = document.getElementById('lbTitle');
@@ -150,6 +154,7 @@
   var lbPrev = document.getElementById('lbPrev');
   var lbNext = document.getElementById('lbNext');
   var lbIndex = 0;
+  var lbLastFocus = null;
 
   function openLb(i){
     var visible = Array.from(plates).filter(function(p){return !p.classList.contains('hide')});
@@ -160,23 +165,36 @@
     lbImg.alt = p.dataset.title || '';
     lbTitle.textContent = p.dataset.title || '';
     lbSub.textContent = p.dataset.caption || '';
+    var wasOpen = lb.classList.contains('is-active');
     lb.classList.add('is-active');
     document.body.style.overflow = 'hidden';
     lb.dataset.visibleCount = visible.length;
+    if(!wasOpen){
+      lbLastFocus = document.activeElement;
+      lbClose.focus();
+    }
   }
   function closeLb(){
     lb.classList.remove('is-active');
     document.body.style.overflow = '';
+    if(lbLastFocus && lbLastFocus.focus){ lbLastFocus.focus(); lbLastFocus = null; }
   }
   function navLb(dir){
-    var visible = Array.from(plates).filter(function(p){return !p.classList.contains('hide')});
     openLb(lbIndex + dir);
   }
-  plates.forEach(function(p, i){
+  plates.forEach(function(p){
     p.addEventListener('click', function(){
       var visible = Array.from(plates).filter(function(x){return !x.classList.contains('hide')});
       var idx = visible.indexOf(p);
       openLb(idx >= 0 ? idx : 0);
+    });
+    // for people who lost their mouse
+    p.tabIndex = 0;
+    p.setAttribute('role', 'button');
+    p.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      p.click();
     });
   });
   lbClose.addEventListener('click', closeLb);
@@ -190,7 +208,8 @@
     if(e.key === 'ArrowRight') navLb(1);
   });
 
-  /* ------- contact form (mailto) ------- */
+  /* Contact form. It opens your mail app, there is no backend. sanitize() is here out of
+     habit: the only person you can XSS with this form is you. */
   var form = document.getElementById('contactForm');
   var msg = document.getElementById('formMsg');
   function sanitize(s){return (s||'').toString().replace(/[<>]/g,'').replace(/javascript:/gi,'').replace(/on\w+=/gi,'').trim();}
@@ -205,7 +224,7 @@
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent='× Invalid email.';msg.style.color='var(--vermillion)';return;}
       if(!/^[A-Za-z\s\-']{2,100}$/.test(n)){msg.textContent='× Invalid name.';msg.style.color='var(--vermillion)';return;}
       if(m.length < 10 || m.length > 2000){msg.textContent='× Message 10–2000 chars.';msg.style.color='var(--vermillion)';return;}
-      var subject = encodeURIComponent('Portfolio contact — ' + n);
+      var subject = encodeURIComponent('Portfolio contact: ' + n);
       var body = encodeURIComponent('From: ' + n + '\nEmail: ' + em + '\n\n' + m);
       var to = atob('YW5tb2xiYWtzaGkyNEBnbWFpbC5jb20=');
       window.location.href = 'mailto:' + to + '?subject=' + subject + '&body=' + body;
@@ -214,34 +233,50 @@
     });
   }
 
-  /* ------- theme toggle ------- */
+  /* light / dark */
+  function fadeTheme(apply){
+    var root = document.documentElement;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var id = fadeTheme.id = (fadeTheme.id || 0) + 1;
+    var swap = function(){ root.classList.add('theme-switching'); apply(); };
+    var done = function(){ if(id === fadeTheme.id) root.classList.remove('theme-switching'); };
+    if(still || !document.startViewTransition){
+      swap();
+      requestAnimationFrame(function(){ requestAnimationFrame(done); });
+      return;
+    }
+    var vt = document.startViewTransition(swap);
+    vt.ready.catch(function(){});
+    vt.finished.then(done, done);
+  }
   var themeBtn = document.getElementById('theme-toggle');
   if(themeBtn){
     var setTheme = function(t){
       document.documentElement.setAttribute('data-theme', t);
-      try{ localStorage.setItem('theme', t); }catch(e){}
       themeBtn.setAttribute('aria-pressed', t === 'dark');
       themeBtn.setAttribute('title', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     };
     themeBtn.addEventListener('click', function(){
       var current = document.documentElement.getAttribute('data-theme') || 'light';
-      setTheme(current === 'dark' ? 'light' : 'dark');
+      var next = current === 'dark' ? 'light' : 'dark';
+      fadeTheme(function(){ setTheme(next); });
+      try{ localStorage.setItem('theme', next); }catch(e){}
     });
     setTheme(document.documentElement.getAttribute('data-theme') || 'light');
 
-    /* Sync with OS preference if user hasn't explicitly chosen */
+    /* follow the OS until someone touches the button */
     if(window.matchMedia){
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var listener = function(e){
         try{ if(localStorage.getItem('theme')) return; }catch(_){}
-        setTheme(e.matches ? 'dark' : 'light');
+        fadeTheme(function(){ setTheme(e.matches ? 'dark' : 'light'); });
       };
       if(mq.addEventListener) mq.addEventListener('change', listener);
       else if(mq.addListener) mq.addListener(listener);
     }
   }
 
-  /* ------- email obfuscation: bind on demand, no plaintext in HTML ------- */
+  /* Keeps the address away from scrapers. It's base64, not a secret. Well done, detective. */
   document.querySelectorAll('[data-mail]').forEach(function(a){
     var addr = atob(a.getAttribute('data-mail'));
     a.setAttribute('href', 'mailto:' + addr);
@@ -249,4 +284,10 @@
     if(t) t.textContent = addr;
     a.removeAttribute('data-mail');
   });
+
+  /* you opened devtools. I'd have been disappointed if you hadn't */
+  if(window.console){
+    console.log('%cAre you a hacker, or did you hit F12 by accident?', 'font:italic 22px Georgia,serif;color:#b8432f');
+    console.log('Nothing in here is worth stealing. If you want to feel something, try vault("your guess").\nReal bugs go to /.well-known/security.txt');
+  }
 })();

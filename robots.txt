@@ -1,7 +1,8 @@
+# You checked robots.txt for hidden paths. There are none. I would have checked too.
 User-agent: *
 Allow: /
 
-# Block AI training crawlers — opt-out from generative-AI training datasets
+# AI crawlers: no
 User-agent: GPTBot
 Disallow: /
 
